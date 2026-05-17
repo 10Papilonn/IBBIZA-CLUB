@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARGO.UZ — Доставка из Китая, ОАЭ, Турции, России, Европы</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #f4e4bc;
+    --terracotta: #d4622a;
+    --rust: #c0392b;
+    --sunset: #ff6b35;
+    --brown: #3d1c02;
+    --sky: #87ceeb;
+    --sand-light: #fdf4e3;
+    --sand-mid: #e8d09a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--sand-light);
+    color: var(--brown);
+    overflow-x: hidden;
+  }
+
+  /* ===================== PARTICLES ===================== */
+  #particles-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ===================== NAV ===================== */
+  nav {
+    position: fixed;
+    top: 16px; left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 48px);
+    max-width: 1200px;
+    background: rgba(244, 228, 188, 0.88);
+    backdrop-filter: blur(14px);
+    border-radius: 50px;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 1000;
+    box-shadow: 0 4px 30px rgba(61,28,2,0.12), inset 0 1px 0 rgba(255,255,255,0.6);
+    border: 1px solid rgba(212,98,42,0.2);
+    transition: all 0.3s ease;
+  }
+
+  nav.scrolled {
+    background: rgba(244, 228, 188, 0.97);
+    box-shadow: 0 8px 40px rgba(61,28,2,0.2);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--terracotta);
+    letter-spacing: -0.5px;
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--brown); }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--brown);
+    font-weight: 600;
+    font-size: 0.92rem;
+    position: relative;
+    transition: color 0.3s;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0;
+    width: 0; height: 2px;
+    background: var(--terracotta);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  .nav-links a:hover { color: var(--terracotta); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    background: var(--terracotta);
+    color: white !important;
+    padding: 10px 24px;
+    border-radius: 30px;
+    font-weight: 700 !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 4px 15px rgba(212,98,42,0.35);
+  }
+
+  .nav-cta:hover {
+    background: var(--rust) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(192,57,43,0.4) !important;
+  }
+
+  .nav-cta::after { display: none !important; }
+
+  /* ===================== HERO ===================== */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: linear-gradient(
+      160deg,
+      #1a0a00 0%,
+      #3d1c02 30%,
+      #7a3010 55%,
+      #d4622a 75%,
+      #ff9a5c 88%,
+      #ffd0a0 95%,
+      #87ceeb 100%
+    );
+  }
+
+  /* SUN */
+  .hero-sun {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffe066 0%, #ffb830 40%, #ff8c00 70%, transparent 100%);
+    bottom: -110px;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: sunRise 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    box-shadow: 0 0 80px 40px rgba(255,180,48,0.35), 0 0 160px 80px rgba(255,140,0,0.15);
+    z-index: 1;
+  }
+
+  @keyframes sunRise {
+    0%   { bottom: -180px; opacity: 0.2; }
+    30%  { opacity: 1; }
+    100% { bottom: 30%; }
+  }
+
+  /* Radial glow behind sun */
+  .hero-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,200,80,0.22) 0%, transparent 70%);
+    bottom: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: glowPulse 3s ease-in-out infinite alternate;
+    z-index: 1;
+  }
+
+  @keyframes glowPulse {
+    from { opacity: 0.5; transform: translateX(-50%) scale(1); }
+    to   { opacity: 1;   transform: translateX(-50%) scale(1.08); }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    padding: 40px 24px;
+    max-width: 820px;
+    animation: heroFadeIn 1.2s ease 0.5s both;
+  }
+
+  @keyframes heroFadeIn {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-eyebrow {
+    display: inline-block;
+    background: rgba(255,107,53,0.2);
+    border: 1px solid rgba(255,107,53,0.4);
+    color: #ffcc80;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 20px;
+    border-radius: 30px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 6vw, 4.8rem);
+    font-weight: 900;
+    color: #fff8f0;
+    line-height: 1.12;
+    text-shadow: 0 2px 40px rgba(0,0,0,0.5);
+    margin-bottom: 20px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: #ffcc80;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: rgba(255,248,240,0.82);
+    max-width: 520px;
+    margin: 0 auto 36px;
+    line-height: 1.7;
+    font-weight: 400;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+    background: var(--terracotta);
+    color: white;
+    padding: 16px 36px;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: 0 6px 25px rgba(212,98,42,0.45);
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 35px rgba(212,98,42,0.55);
+    background: var(--rust);
+  }
+
+  /* Ripple */
+  .ripple-effect {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    transform: scale(0);
+    animation: rippleAnim 0.7s linear;
+    pointer-events: none;
+  }
+
+  @keyframes rippleAnim {
+    to { transform: scale(4); opacity: 0; }
+  }
+
+  .btn-secondary {
+    background: rgba(255,248,240,0.15);
+    color: #fff8f0;
+    padding: 16px 36px;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: 2px solid rgba(255,248,240,0.4);
+    transition: all 0.3s ease;
+    backdrop-filter: blur(8px);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255,248,240,0.25);
+    border-color: rgba(255,248,240,0.7);
+    transform: translateY(-3px);
+  }
+
+  /* ===================== DUNE WAVES ===================== */
+  .dune-container {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%;
+    z-index: 2;
+    line-height: 0;
+  }
+
+  .dune-container svg {
+    display: block;
+    width: 100%;
+  }
+
+  .dune1 { animation: duneFloat1 8s ease-in-out infinite; }
+  .dune2 { animation: duneFloat2 10s ease-in-out infinite; }
+  .dune3 { animation: duneFloat3 12s ease-in-out infinite; }
+
+  @keyframes duneFloat1 {
+    0%, 100% { d: path("M0,60 Q150,20 300,55 Q450,90 600,50 Q750,10 900,55 Q1050,100 1200,60 Q1350,20 1440,55 L1440,120 L0,120 Z"); }
+    50% { d: path("M0,55 Q150,90 300,50 Q450,10 600,55 Q750,100 900,50 Q1050,10 1200,55 Q1350,90 1440,50 L1440,120 L0,120 Z"); }
+  }
+
+  @keyframes duneFloat2 {
+    0%, 100% { d: path("M0,40 Q180,70 360,35 Q540,0 720,40 Q900,80 1080,35 Q1260,0 1440,40 L1440,120 L0,120 Z"); }
+    50% { d: path("M0,50 Q180,15 360,50 Q540,85 720,45 Q900,5 1080,50 Q1260,90 1440,45 L1440,120 L0,120 Z"); }
+  }
+
+  @keyframes duneFloat3 {
+    0%, 100% { d: path("M0,80 Q120,50 240,80 Q360,110 480,75 Q600,40 720,80 Q840,115 960,75 Q1080,40 1200,80 Q1320,110 1440,75 L1440,120 L0,120 Z"); }
+    50% { d: path("M0,70 Q120,100 240,65 Q360,30 480,70 Q600,105 720,65 Q840,30 960,70 Q1080,105 1200,65 Q1320,30 1440,70 L1440,120 L0,120 Z"); }
+  }
+
+  /* ===================== SECTION BASE ===================== */
+  section { position: relative; z-index: 1; }
+
+  .section-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .section-pad { padding: 90px 0; }
+
+  .section-label {
+    display: inline-block;
+    background: rgba(212,98,42,0.12);
+    color: var(--terracotta);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.9rem, 4vw, 3rem);
+    font-weight: 900;
+    color: var(--brown);
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+
+  .section-sub {
+    font-size: 1rem;
+    color: rgba(61,28,2,0.6);
+    max-width: 520px;
+    line-height: 1.7;
+  }
+
+  /* fade-in on scroll */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===================== SERVICES ===================== */
+  .services-bg {
+    background: linear-gradient(180deg, var(--sand-light) 0%, var(--sand) 100%);
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+    margin-top: 52px;
+  }
+
+  .service-card {
+    background: rgba(255,255,255,0.75);
+    border-radius: 24px;
+    padding: 32px 26px;
+    border: 1.5px solid rgba(212,98,42,0.15);
+    box-shadow: 0 4px 20px rgba(61,28,2,0.07);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.3s ease;
+    transform-style: preserve-3d;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,107,53,0.06) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .service-card:hover::before { opacity: 1; }
+
+  .service-card:hover {
+    box-shadow: 0 16px 40px rgba(212,98,42,0.2);
+  }
+
+  /* SVG border drawing on hover */
+  .card-border-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .card-border-svg rect {
+    fill: none;
+    stroke: var(--terracotta);
+    stroke-width: 2.5;
+    rx: 22;
+    ry: 22;
+    stroke-dasharray: 900;
+    stroke-dashoffset: 900;
+    transition: stroke-dashoffset 0.7s ease;
+  }
+
+  .service-card:hover .card-border-svg rect {
+    stroke-dashoffset: 0;
+  }
+
+  .service-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--sand) 0%, rgba(212,98,42,0.15) 100%);
+    border-radius: 20px;
+    font-size: 2rem;
+  }
+
+  .service-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--brown);
+    margin-bottom: 10px;
+  }
+
+  .service-card p {
+    font-size: 0.88rem;
+    color: rgba(61,28,2,0.65);
+    line-height: 1.65;
+  }
+
+  .service-badge {
+    display: inline-block;
+    margin-top: 14px;
+    background: rgba(212,98,42,0.12);
+    color: var(--terracotta);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 20px;
+  }
+
+  /* ===================== WHY US ===================== */
+  .whyus-bg {
+    background: linear-gradient(135deg, #fff8f0 0%, var(--sand) 50%, #fde8d0 100%);
+  }
+
+  .whyus-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+    margin-top: 20px;
+  }
+
+  .whyus-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 340px;
+  }
+
+  .whyus-visual-bg {
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,98,42,0.15) 0%, rgba(244,228,188,0.5) 60%, transparent 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: breathe 4s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  .whyus-visual-inner {
+    font-size: 7rem;
+    animation: spinSlow 20s linear infinite;
+  }
+
+  @keyframes spinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .whyus-list { display: flex; flex-direction: column; gap: 18px; }
+
+  .why-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 20px 22px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 18px;
+    border: 1.5px solid rgba(212,98,42,0.12);
+    transition: all 0.3s ease;
+  }
+
+  .why-item:hover {
+    transform: translateX(6px);
+    box-shadow: 0 6px 24px rgba(212,98,42,0.15);
+    border-color: rgba(212,98,42,0.3);
+  }
+
+  .why-check {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    background: var(--terracotta);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  .why-check svg {
+    width: 16px;
+    height: 16px;
+    stroke: white;
+    stroke-width: 2.5;
+    fill: none;
+    stroke-dasharray: 28;
+    stroke-dashoffset: 28;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke-dashoffset 0.5s ease 0.1s;
+  }
+
+  .why-item:hover .why-check svg,
+  .why-item.visible .why-check svg {
+    stroke-dashoffset: 0;
+  }
+
+  .why-text h4 {
+    font-weight: 700;
+    color: var(--brown);
+    margin-bottom: 4px;
+    font-size: 0.97rem;
+  }
+
+  .why-text p {
+    font-size: 0.85rem;
+    color: rgba(61,28,2,0.6);
+    line-height: 1.55;
+  }
+
+  /* ===================== STATS ===================== */
+  .stats-bg {
+    background: linear-gradient(135deg, var(--brown) 0%, #6b2f0e 50%, var(--terracotta) 100%);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    margin-top: 0;
+  }
+
+  .stat-card {
+    text-align: center;
+    padding: 36px 20px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.12);
+    transition: all 0.3s ease;
+  }
+
+  .stat-card:hover {
+    background: rgba(255,255,255,0.13);
+    transform: translateY(-6px);
+  }
+
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: #ffcc80;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 0.88rem;
+    color: rgba(255,248,240,0.75);
+    font-weight: 600;
+  }
+
+  .stat-icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  /* ===================== PRICING ===================== */
+  .pricing-bg {
+    background: linear-gradient(180deg, var(--sand-light) 0%, #ffe8cc 100%);
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 52px;
+    align-items: start;
+  }
+
+  .pricing-card {
+    background: rgba(255,255,255,0.8);
+    border-radius: 28px;
+    padding: 36px 28px;
+    border: 2px solid rgba(212,98,42,0.12);
+    box-shadow: 0 4px 20px rgba(61,28,2,0.07);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pricing-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(212,98,42,0.18);
+  }
+
+  .pricing-card.featured {
+    background: linear-gradient(145deg, var(--terracotta) 0%, var(--rust) 100%);
+    border-color: transparent;
+    transform: scale(1.04);
+    box-shadow: 0 20px 60px rgba(212,98,42,0.4);
+    color: white;
+    margin-top: -12px;
+  }
+
+  .pricing-card.featured:hover {
+    transform: scale(1.04) translateY(-8px);
+  }
+
+  .pricing-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ffcc80;
+    color: var(--brown);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 18px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .pricing-tier {
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 8px;
+  }
+
+  .pricing-card.featured .pricing-tier { color: rgba(255,255,255,0.8); }
+
+  .pricing-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    font-weight: 900;
+    color: var(--brown);
+    margin-bottom: 4px;
+    line-height: 1;
+  }
+
+  .pricing-card.featured .pricing-price { color: white; }
+
+  .pricing-period {
+    font-size: 0.85rem;
+    color: rgba(61,28,2,0.55);
+    margin-bottom: 20px;
+  }
+
+  .pricing-card.featured .pricing-period { color: rgba(255,255,255,0.7); }
+
+  .pricing-divider {
+    height: 1px;
+    background: rgba(212,98,42,0.15);
+    margin: 20px 0;
+  }
+
+  .pricing-card.featured .pricing-divider { background: rgba(255,255,255,0.2); }
+
+  .pricing-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .pricing-features li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: rgba(61,28,2,0.75);
+  }
+
+  .pricing-card.featured .pricing-features li { color: rgba(255,255,255,0.9); }
+
+  .pricing-features li::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4622a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/contain no-repeat;
+  }
+
+  .pricing-card.featured .pricing-features li::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffcc80' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+  }
+
+  .pricing-card .btn-primary {
+    width: 100%;
+    text-align: center;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 2px solid var(--terracotta);
+    color: var(--terracotta);
+    padding: 14px 28px;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    text-align: center;
+  }
+
+  .btn-outline:hover {
+    background: var(--terracotta);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212,98,42,0.3);
+  }
+
+  .btn-white {
+    background: white;
+    color: var(--terracotta);
+    padding: 14px 28px;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s ease;
+    width: 100%;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  }
+
+  .btn-white:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  }
+
+  /* ===================== TESTIMONIALS ===================== */
+  .testimonials-bg {
+    background: linear-gradient(135deg, #fdf4e3 0%, #ffe8c5 100%);
+  }
+
+  .testimonials-carousel {
+    position: relative;
+    overflow: hidden;
+    margin-top: 48px;
+  }
+
+  .testimonials-track {
+    display: flex;
+    gap: 24px;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .testimonial-card {
+    min-width: 340px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 24px;
+    padding: 32px 28px;
+    border: 1.5px solid rgba(212,98,42,0.12);
+    box-shadow: 0 4px 20px rgba(61,28,2,0.07);
+    flex-shrink: 0;
+  }
+
+  .testimonial-stars {
+    color: var(--terracotta);
+    font-size: 1.1rem;
+    margin-bottom: 14px;
+    letter-spacing: 2px;
+  }
+
+  .testimonial-text {
+    font-size: 0.95rem;
+    color: rgba(61,28,2,0.75);
+    line-height: 1.7;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .testimonial-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--terracotta) 0%, var(--sunset) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: white;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .testimonial-name {
+    font-weight: 700;
+    color: var(--brown);
+    font-size: 0.92rem;
+  }
+
+  .testimonial-role {
+    font-size: 0.8rem;
+    color: rgba(61,28,2,0.5);
+  }
+
+  .carousel-controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 32px;
+  }
+
+  .carousel-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid rgba(212,98,42,0.3);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    color: var(--terracotta);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .carousel-btn:hover {
+    background: var(--terracotta);
+    color: white;
+    border-color: var(--terracotta);
+    transform: scale(1.1);
+  }
+
+  /* ===================== CONTACT ===================== */
+  .contact-bg {
+    background: linear-gradient(135deg, var(--sand) 0%, #fde8d0 100%);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 60px;
+    align-items: start;
+    margin-top: 20px;
+  }
+
+  .contact-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--brown);
+    margin-bottom: 20px;
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+    color: rgba(61,28,2,0.75);
+  }
+
+  .contact-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(212,98,42,0.1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .contact-form {
+    background: rgba(255,255,255,0.8);
+    border-radius: 28px;
+    padding: 40px 36px;
+    border: 1.5px solid rgba(212,98,42,0.12);
+    box-shadow: 0 8px 32px rgba(61,28,2,0.08);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--brown);
+    margin-bottom: 7px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1.5px solid rgba(212,98,42,0.2);
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.93rem;
+    background: rgba(244,228,188,0.25);
+    color: var(--brown);
+    transition: all 0.3s;
+    outline: none;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--terracotta);
+    background: rgba(255,255,255,0.9);
+    box-shadow: 0 0 0 4px rgba(212,98,42,0.1);
+  }
+
+  .form-group textarea { resize: vertical; min-height: 110px; }
+
+  /* ===================== FOOTER ===================== */
+  footer {
+    background: var(--brown);
+    color: rgba(255,248,240,0.75);
+    padding: 64px 0 32px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 48px;
+    margin-bottom: 48px;
+  }
+
+  .footer-brand .nav-logo {
+    color: var(--sand);
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  .footer-brand .nav-logo span { color: rgba(255,248,240,0.5); }
+
+  .footer-desc {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: rgba(255,248,240,0.55);
+    margin-bottom: 20px;
+  }
+
+  .footer-socials {
+    display: flex;
+    gap: 10px;
+  }
+
+  .social-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: all 0.3s;
+    text-decoration: none;
+  }
+
+  .social-btn:hover {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    transform: translateY(-3px);
+  }
+
+  .footer-col h4 {
+    font-weight: 800;
+    color: rgba(255,248,240,0.9);
+    font-size: 0.88rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-col a {
+    text-decoration: none;
+    color: rgba(255,248,240,0.55);
+    font-size: 0.88rem;
+    transition: color 0.3s;
+  }
+
+  .footer-col a:hover { color: var(--sand); }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: rgba(255,248,240,0.35);
+  }
+
+  .uzbek-phrase {
+    font-style: italic;
+    color: rgba(255,200,120,0.6);
+  }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .pricing-card.featured { transform: scale(1); margin-top: 0; }
+    .whyus-grid { grid-template-columns: 1fr; }
+    .whyus-visual { display: none; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .nav-links { display: none; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">CARGO<span>.UZ</span></a>
+  <ul class="nav-links">
+    <li><a href="#services">Услуги</a></li>
+    <li><a href="#whyus">О нас</a></li>
+    <li><a href="#pricing">Тарифы</a></li>
+    <li><a href="#testimonials">Отзывы</a></li>
+    <li><a href="#contact" class="nav-cta">Связаться</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-sun"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Yetkazib berish xizmati · с 2015 года</div>
+    <h1>МЫ ВЕЗЁМ МИР<br><em>К ВАШЕМУ ПОРОГУ</em></h1>
+    <p class="hero-sub">Надёжная доставка из Китая, ОАЭ, Турции, России и Европы прямо в Узбекистан. Быстро, безопасно, выгодно.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="ripple(event, this)">Рассчитать доставку</button>
+      <a href="#services" class="btn-secondary">Узнать больше</a>
+    </div>
+  </div>
+
+  <div class="dune-container">
+    <svg viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:120px">
+      <path class="dune3" fill="rgba(212,98,42,0.25)" d="M0,80 Q120,50 240,80 Q360,110 480,75 Q600,40 720,80 Q840,115 960,75 Q1080,40 1200,80 Q1320,110 1440,75 L1440,120 L0,120 Z"/>
+      <path class="dune2" fill="rgba(244,228,188,0.5)" d="M0,40 Q180,70 360,35 Q540,0 720,40 Q900,80 1080,35 Q1260,0 1440,40 L1440,120 L0,120 Z"/>
+      <path class="dune1" fill="#fdf4e3" d="M0,60 Q150,20 300,55 Q450,90 600,50 Q750,10 900,55 Q1050,100 1200,60 Q1350,20 1440,55 L1440,120 L0,120 Z"/>
+    </svg>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services-bg section-pad" id="services">
+  <div class="section-inner">
+    <div class="fade-in">
+      <span class="section-label">Наши маршруты</span>
+      <h2 class="section-title">Доставляем из любой точки мира</h2>
+      <p class="section-sub">Широкая сеть партнёров и отлаженная логистика — ваш груз будет в надёжных руках.</p>
+    </div>
+    <div class="services-grid">
+
+      <div class="service-card fade-in" style="transition-delay:0.1s" onmousemove="tilt3D(event,this)" onmouseleave="resetTilt(this)">
+        <svg class="card-border-svg" viewBox="0 0 100% 100%" preserveAspectRatio="none">
+          <rect width="100%" height="100%" rx="22" ry="22"/>
+        </svg>
+        <div class="service-icon">🇨🇳</div>
+        <h3>Доставка из Китая</h3>
+        <p>Alibaba, 1688, Taobao — забираем с любого склада. Консолидация грузов, таможенное оформление.</p>
+        <span class="service-badge">от 15 дней</span>
+      </div>
+
+      <div class="service-card fade-in" style="transition-delay:0.2s" onmousemove="tilt3D(event,this)" onmouseleave="resetTilt(this)">
+        <svg class="card-border-svg" viewBox="0 0 100% 100%" preserveAspectRatio="none">
+          <rect width="100%" height="100%" rx="22" ry="22"/>
+        </svg>
+        <div class="service-icon">🇦🇪</div>
+        <h3>Доставка из ОАЭ</h3>
+        <p>Дубай, Шарджа, Абу-Даби. Электроника, ювелирные украшения, брендовые товары.</p>
+        <span class="service-badge">от 7 дней</span>
+      </div>
+
+      <div class="service-card fade-in" style="transition-delay:0.3s" onmousemove="tilt3D(event,this)" onmouseleave="resetTilt(this)">
+        <svg class="card-border-svg" viewBox="0 0 100% 100%" preserveAspectRatio="none">
+          <rect width="100%" height="100%" rx="22" ry="22"/>
+        </svg>
+        <div class="service-icon">🇹🇷</div>
+        <h3>Доставка из Турции</h3>
+        <p>Стамбул, Измир, Анкара. Текстиль, одежда, строительные материалы, продукты питания.</p>
+        <span class="service-badge">от 10 дней</span>
+      </div>
+
+      <div class="service-card fade-in" style="transition-delay:0.4s" onmousemove="tilt3D(event,this)" onmouseleave="resetTilt(this)">
+        <svg class="card-border-svg" viewBox="0 0 100% 100%" preserveAspectRatio="none">
+          <rect width="100%" height="100%" rx="22" ry="22"/>
+        </svg>
+        <div class="service-icon">🇷🇺</div>
+        <h3>Доставка из России</h3>
+        <p>Москва, Санкт-Петербург. Автозапчасти, оборудование, химикаты, продовольствие.</p>
+        <span class="service-badge">от 5 дней</span>
+      </div>
+
+      <div class="service-card fade-in" style="transition-delay:0.5s" onmousemove="tilt3D(event,this)" onmouseleave="resetTilt(this)">
+        <svg class="card-border-svg" viewBox="0 0 100% 100%" preserveAspectRatio="none">
+          <rect width="100%" height="100%" rx="22" ry="22"/>
+        </svg>
+        <div class="service-icon">🇪🇺</div>
+        <h3>Доставка из Европы</h3>
+        <p>Германия, Италия, Франция, Польша. Машины, техника, мебель, косметика.</p>
+        <span class="service-badge">от 20 дней</span>
+      </div>
+
+      <div class="service-card fade-in" style="transition-delay:0.6s" onmousemove="tilt3D(event,this)" onmouseleave="resetTilt(this)">
+        <svg class="card-border-svg" viewBox="0 0 100% 100%" preserveAspectRatio="none">
+          <rect width="100%" height="100%" rx="22" ry="22"/>
+        </svg>
+        <div class="service-icon">📦</div>
+        <h3>Экспресс-доставка</h3>
+        <p>Срочные отправления, авиаперевозки, документы и посылки — в кратчайшие сроки.</p>
+        <span class="service-badge">от 3 дней</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="whyus-bg section-pad" id="whyus">
+  <div class="section-inner">
+    <div class="whyus-grid">
+      <div class="whyus-visual fade-in">
+        <div class="whyus-visual-bg">
+          <div class="whyus-visual-inner">🌍</div>
+        </div>
+      </div>
+      <div>
+        <span class="section-label">Почему мы</span>
+        <h2 class="section-title">Ишончli hamkor — надёжный партнёр</h2>
+        <p class="section-sub" style="margin-bottom:28px">Более 10 лет мы помогаем бизнесу и частным лицам получать товары со всего мира.</p>
+        <div class="whyus-list">
+          <div class="why-item fade-in">
+            <div class="why-check">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="why-text">
+              <h4>Отслеживание в реальном времени</h4>
+              <p>Личный кабинет с полным трекингом груза на каждом этапе доставки.</p>
+            </div>
+          </div>
+          <div class="why-item fade-in" style="transition-delay:0.1s">
+            <div class="why-check">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="why-text">
+              <h4>Страхование грузов</h4>
+              <p>Все отправления застрахованы. Полная компенсация в случае потери.</p>
+            </div>
+          </div>
+          <div class="why-item fade-in" style="transition-delay:0.2s">
+            <div class="why-check">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="why-text">
+              <h4>Таможенное оформление</h4>
+              <p>Берём на себя всю таможенную бюрократию — вы только получаете товар.</p>
+            </div>
+          </div>
+          <div class="why-item fade-in" style="transition-delay:0.3s">
+            <div class="why-check">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="why-text">
+              <h4>Поддержка 24/7</h4>
+              <p>Менеджер всегда на связи — Telegram, WhatsApp, телефон, email.</p>
+            </div>
+          </div>
+          <div class="why-item fade-in" style="transition-delay:0.4s">
+            <div class="why-check">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="why-text">
+              <h4>Выкуп на складах поставщика</h4>
+              <p>Помогаем купить товар за рубежом — принимаем оплату в сумах.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-bg section-pad" id="stats">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:52px" class="fade-in">
+      <h2 class="section-title" style="color:#fff8f0">Цифры говорят сами за себя</h2>
+      <p style="color:rgba(255,248,240,0.6);font-size:1rem">Muvaffaqiyat raqamlarda — Успех в цифрах</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card fade-in">
+        <span class="stat-icon">📦</span>
+        <div class="stat-number" data-target="15000" data-suffix="+">0</div>
+        <div class="stat-label">Доставленных грузов</div>
+      </div>
+      <div class="stat-card fade-in" style="transition-delay:0.1s">
+        <span class="stat-icon">🌍</span>
+        <div class="stat-number" data-target="5" data-suffix=" стран">0</div>
+        <div class="stat-label">Направлений доставки</div>
+      </div>
+      <div class="stat-card fade-in" style="transition-delay:0.2s">
+        <span class="stat-icon">⭐</span>
+        <div class="stat-number" data-target="98" data-suffix="%">0</div>
+        <div class="stat-label">Довольных клиентов</div>
+      </div>
+      <div class="stat-card fade-in" style="transition-delay:0.3s">
+        <span class="stat-icon">🏆</span>
+        <div class="stat-number" data-target="10" data-suffix=" лет">0</div>
+        <div class="stat-label">На рынке</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-bg section-pad" id="pricing">
+  <div class="section-inner">
+    <div class="fade-in" style="text-align:center">
+      <span class="section-label">Тарифы</span>
+      <h2 class="section-title">Прозрачные цены без скрытых комиссий</h2>
+      <p class="section-sub" style="margin:0 auto">Выберите подходящий тариф — или свяжитесь с нами для индивидуального расчёта.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card fade-in">
+        <div class="pricing-tier">Стандарт</div>
+        <div class="pricing-price">$3<span style="font-size:1.4rem">/кг</span></div>
+        <div class="pricing-period">авиа из Китая · от 15 дней</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>Доставка морем / авиа</li>
+          <li>Базовый трекинг</li>
+          <li>Консолидация грузов</li>
+          <li>Email-поддержка</li>
+          <li>Страхование до $500</li>
+        </ul>
+        <button class="btn-outline" onclick="ripple(event, this)">Выбрать</button>
+      </div>
+
+      <div class="pricing-card featured fade-in" style="transition-delay:0.15s">
+        <div class="pricing-badge">Популярный</div>
+        <div class="pricing-tier">Экспресс</div>
+        <div class="pricing-price">$7<span style="font-size:1.4rem">/кг</span></div>
+        <div class="pricing-period">авиа приоритет · от 7 дней</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>Приоритетная авиадоставка</li>
+          <li>GPS-трекинг онлайн</li>
+          <li>Выкуп товара включён</li>
+          <li>Поддержка 24/7</li>
+          <li>Страхование до $5 000</li>
+          <li>Таможня под ключ</li>
+        </ul>
+        <button class="btn-white" onclick="ripple(event, this)">Выбрать</button>
+      </div>
+
+      <div class="pricing-card fade-in" style="transition-delay:0.3s">
+        <div class="pricing-tier">VIP</div>
+        <div class="pricing-price">По запросу</div>
+        <div class="pricing-period">индивидуальные условия</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>Персональный менеджер</li>
+          <li>Чартерные рейсы</li>
+          <li>Нестандартные грузы</li>
+          <li>Поддержка 24/7</li>
+          <li>Страхование без лимита</li>
+          <li>Полная таможня + юрист</li>
+        </ul>
+        <button class="btn-outline" onclick="ripple(event, this)">Связаться с нами</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-bg section-pad" id="testimonials">
+  <div class="section-inner">
+    <div class="fade-in" style="text-align:center;margin-bottom:0">
+      <span class="section-label">Отзывы</span>
+      <h2 class="section-title">Что говорят наши клиенты</h2>
+    </div>
+    <div class="testimonials-carousel" style="margin-top:48px">
+      <div class="testimonials-track" id="testimonials-track">
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"Заказывал несколько раз из Китая. Всё приходит в срок, упаковка целая. Менеджер Дилноза всегда на связи — рекомендую!"</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">А</div>
+            <div>
+              <div class="testimonial-name">Алишер Рахимов</div>
+              <div class="testimonial-role">Предприниматель, Ташкент</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"Долго искал надёжную компанию для доставки из ОАЭ. CARGO.UZ превзошли ожидания — груз пришёл на 2 дня раньше!"</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">М</div>
+            <div>
+              <div class="testimonial-name">Мухаммад Юсупов</div>
+              <div class="testimonial-role">Ювелир, Самарканд</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★☆</div>
+          <p class="testimonial-text">"Привозим оборудование из Германии уже 3 года. Таможня всегда чистая, цены адекватные. Продолжаем сотрудничество!"</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">З</div>
+            <div>
+              <div class="testimonial-name">Зулфия Каримова</div>
+              <div class="testimonial-role">Директор завода, Наманган</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"Отличный сервис! Помогли с выкупом товара в Стамбуле, когда у нас не было валютного счёта. Спасибо большое!"</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">Б</div>
+            <div>
+              <div class="testimonial-name">Бобур Хасанов</div>
+              <div class="testimonial-role">Импортёр одежды, Фергана</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"Мой первый заказ через CARGO.UZ — и я сразу стал постоянным клиентом. Всё прозрачно, честно и быстро!"</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">Н</div>
+            <div>
+              <div class="testimonial-name">Нодира Исмаилова</div>
+              <div class="testimonial-role">Частный клиент, Бухара</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="carousel-controls">
+      <button class="carousel-btn" id="carousel-prev">&#8592;</button>
+      <button class="carousel-btn" id="carousel-next">&#8594;</button>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-bg section-pad" id="contact">
+  <div class="section-inner">
+    <div class="contact-grid">
+      <div class="fade-in">
+        <span class="section-label">Свяжитесь с нами</span>
+        <h2 class="section-title">Готовы ответить на любые вопросы</h2>
+        <p class="section-sub" style="margin-bottom:32px">Bog'laning biz bilan — Свяжитесь с нами удобным для вас способом.</p>
+
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <span>+998 71 200 0001</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">✉️</div>
+          <span>info@cargo.uz</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <span>Ташкент, ул. Амира Темура, 107</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🕐</div>
+          <span>Пн–Пт: 9:00 – 19:00 | Сб: 10:00 – 16:00</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">💬</div>
+          <span>Telegram · WhatsApp · Instagram</span>
+        </div>
+      </div>
+      <div class="contact-form fade-in" style="transition-delay:0.2s">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--brown);margin-bottom:24px">Оставить заявку</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Ваше имя</label>
+            <input type="text" placeholder="Алишер">
+          </div>
+          <div class="form-group">
+            <label>Телефон</label>
+            <input type="tel" placeholder="+998 __ ___ __ __">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label>Направление</label>
+          <select>
+            <option value="">Выберите страну отправки</option>
+            <option>Китай</option>
+            <option>ОАЭ</option>
+            <option>Турция</option>
+            <option>Россия</option>
+            <option>Европа</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Сообщение</label>
+          <textarea placeholder="Опишите ваш груз, вес, размеры..."></textarea>
+        </div>
+        <button class="btn-primary" style="width:100%;font-size:1rem;padding:16px" onclick="ripple(event, this)">
+          Отправить заявку &#8594;
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="section-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo">CARGO<span>.UZ</span></a>
+        <p class="footer-desc">Надёжная международная доставка из Китая, ОАЭ, Турции, России и Европы в Узбекистан с 2015 года.</p>
+        <div class="footer-socials">
+          <a href="#" class="social-btn">📱</a>
+          <a href="#" class="social-btn">💬</a>
+          <a href="#" class="social-btn">📸</a>
+          <a href="#" class="social-btn">▶️</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Услуги</h4>
+        <ul>
+          <li><a href="#">Доставка из Китая</a></li>
+          <li><a href="#">Доставка из ОАЭ</a></li>
+          <li><a href="#">Доставка из Турции</a></li>
+          <li><a href="#">Доставка из России</a></li>
+          <li><a href="#">Доставка из Европы</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Компания</h4>
+        <ul>
+          <li><a href="#">О нас</a></li>
+          <li><a href="#">Отзывы</a></li>
+          <li><a href="#">Блог</a></li>
+          <li><a href="#">Вакансии</a></li>
+          <li><a href="#">Партнёрам</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Поддержка</h4>
+        <ul>
+          <li><a href="#">Личный кабинет</a></li>
+          <li><a href="#">Отследить груз</a></li>
+          <li><a href="#">Калькулятор</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Контакты</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2025 CARGO.UZ — Все права защищены</span>
+      <span class="uzbek-phrase">Sizning ishonchingiz — bizning muvaffaqiyatimiz</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===================== PARTICLES ===================== */
+(function() {
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+
+  function Particle() {
+    this.reset();
+  }
+
+  Particle.prototype.reset = function() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 3 + 1;
+    this.speedX = (Math.random() - 0.5) * 0.4;
+    this.speedY = -Math.random() * 0.5 - 0.1;
+    this.opacity = Math.random() * 0.5 + 0.1;
+    const colors = ['rgba(212,98,42,', 'rgba(255,107,53,', 'rgba(244,228,188,', 'rgba(192,57,43,'];
+    this.color = colors[Math.floor(Math.random() * colors.length)];
+  };
+
+  Particle.prototype.update = function() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    this.opacity -= 0.001;
+    if (this.opacity <= 0 || this.y < -10) this.reset();
+  };
+
+  Particle.prototype.draw = function() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = this.color + this.opacity + ')';
+    ctx.fill();
+  };
+
+  for (let i = 0; i < 60; i++) particles.push(new Particle());
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+/* ===================== NAV SCROLL ===================== */
+window.addEventListener('scroll', function() {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+/* ===================== FADE-IN OBSERVER ===================== */
+const observer = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // animate why-items
+      if (entry.target.classList.contains('why-item')) {
+        entry.target.classList.add('visible');
+      }
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.fade-in, .why-item').forEach(function(el) {
+  observer.observe(el);
+});
+
+/* ===================== STATS COUNTER ===================== */
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target, 10);
+  const suffix = el.dataset.suffix || '';
+  const duration = 1800;
+  const step = target / (duration / 16);
+  let current = 0;
+
+  const timer = setInterval(function() {
+    current += step;
+    if (current >= target) {
+      current = target;
+      clearInterval(timer);
+    }
+    el.textContent = Math.round(current).toLocaleString() + suffix;
+  }, 16);
+}
+
+const statsObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.stat-number').forEach(animateCounter);
+      statsObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+const statsSection = document.getElementById('stats');
+if (statsSection) statsObserver.observe(statsSection);
+
+/* ===================== 3D TILT ===================== */
+function tilt3D(e, card) {
+  const rect = card.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const midX = rect.width / 2;
+  const midY = rect.height / 2;
+  const rotateX = (y - midY) / midY * -8;
+  const rotateY = (x - midX) / midX * 8;
+  card.style.transform = 'perspective(600px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg) scale(1.04)';
+}
+
+function resetTilt(card) {
+  card.style.transform = '';
+}
+
+/* ===================== RIPPLE ===================== */
+function ripple(e, btn) {
+  const rect = btn.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const r = document.createElement('span');
+  r.className = 'ripple-effect';
+  const size = Math.max(rect.width, rect.height);
+  r.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (x - size/2) + 'px;top:' + (y - size/2) + 'px;';
+  btn.appendChild(r);
+  setTimeout(function() { r.remove(); }, 700);
+}
+
+/* ===================== CAROUSEL ===================== */
+(function() {
+  const track = document.getElementById('testimonials-track');
+  if (!track) return;
+  let idx = 0;
+  const cards = track.querySelectorAll('.testimonial-card');
+  const cardW = 340 + 24; // card width + gap
+
+  function update() {
+    track.style.transform = 'translateX(-' + (idx * cardW) + 'px)';
+  }
+
+  document.getElementById('carousel-prev').addEventListener('click', function() {
+    if (idx > 0) { idx--; update(); }
+  });
+
+  document.getElementById('carousel-next').addEventListener('click', function() {
+    if (idx < cards.length - 1) { idx++; update(); }
+  });
+
+  // Auto-advance
+  setInterval(function() {
+    idx = (idx + 1) % cards.length;
+    update();
+  }, 5000);
+})();
+</script>
+</body>
+</html>
