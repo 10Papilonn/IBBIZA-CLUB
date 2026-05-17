@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARGO.UZ — Доставка будущего. Сегодня.</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #ffffff;
+    --deep-blue: #003087;
+    --azure: #007aff;
+    --cyan: #e8f4fd;
+    --purple: #6c63ff;
+    --bg: #060d1f;
+    --glass-bg: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.12);
+    --glass-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255,255,255,0.6);
+    --text-muted: rgba(255,255,255,0.35);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ===================== MESH GRADIENT BG ===================== */
+  .bg-mesh {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.25;
+  }
+
+  .blob-1 {
+    width: 600px; height: 600px;
+    background: var(--azure);
+    top: -200px; left: -200px;
+    animation: blobMove1 18s ease-in-out infinite alternate;
+  }
+
+  .blob-2 {
+    width: 500px; height: 500px;
+    background: var(--purple);
+    top: 30%; right: -150px;
+    animation: blobMove2 22s ease-in-out infinite alternate;
+  }
+
+  .blob-3 {
+    width: 400px; height: 400px;
+    background: #0051cc;
+    bottom: -100px; left: 30%;
+    animation: blobMove3 14s ease-in-out infinite alternate;
+  }
+
+  .blob-4 {
+    width: 300px; height: 300px;
+    background: #00c6ff;
+    top: 60%; left: 10%;
+    animation: blobMove4 20s ease-in-out infinite alternate;
+    opacity: 0.15;
+  }
+
+  @keyframes blobMove1 {
+    from { transform: translate(0,0) scale(1); }
+    to   { transform: translate(120px, 80px) scale(1.15); }
+  }
+  @keyframes blobMove2 {
+    from { transform: translate(0,0) scale(1); }
+    to   { transform: translate(-80px, 120px) scale(0.9); }
+  }
+  @keyframes blobMove3 {
+    from { transform: translate(0,0) scale(1); }
+    to   { transform: translate(60px, -100px) scale(1.1); }
+  }
+  @keyframes blobMove4 {
+    from { transform: translate(0,0) scale(1); }
+    to   { transform: translate(100px, 60px) scale(1.2); }
+  }
+
+  /* Grid overlay */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* ===================== NAV ===================== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 16px 0;
+    transition: all 0.4s ease;
+  }
+
+  nav.scrolled {
+    background: rgba(6,13,31,0.85);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 12px 0;
+  }
+
+  .nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-size: 1.5rem;
+    font-weight: 800;
+    text-decoration: none;
+    background: linear-gradient(135deg, #ffffff 0%, var(--azure) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: white; }
+
+  .nav-cta-btn {
+    background: var(--azure);
+    color: white;
+    padding: 10px 24px;
+    border-radius: 50px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px rgba(0,122,255,0.35);
+  }
+
+  .nav-cta-btn:hover {
+    background: #0066dd;
+    box-shadow: 0 0 30px rgba(0,122,255,0.55);
+    transform: translateY(-2px);
+  }
+
+  /* ===================== HERO ===================== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    padding: 120px 24px 80px;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-content {
+    max-width: 800px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,122,255,0.15);
+    border: 1px solid rgba(0,122,255,0.3);
+    color: var(--azure);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 7px 20px;
+    border-radius: 50px;
+    margin-bottom: 28px;
+    animation: fadeSlideDown 0.8s ease both;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--azure);
+    animation: pulseDot 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.6); }
+  }
+
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero h1 {
+    font-size: clamp(2.6rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+    animation: heroReveal 1s ease 0.2s both;
+    clip-path: inset(0 0 0 0);
+  }
+
+  @keyframes heroReveal {
+    from { clip-path: inset(0 100% 0 0); opacity: 0; }
+    to   { clip-path: inset(0 0% 0 0); opacity: 1; }
+  }
+
+  .hero h1 .gradient-text {
+    background: linear-gradient(135deg, var(--azure) 0%, #a78bfa 50%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 4s ease-in-out infinite alternate;
+    background-size: 200%;
+  }
+
+  @keyframes gradientShift {
+    from { background-position: 0% 50%; }
+    to   { background-position: 100% 50%; }
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    max-width: 500px;
+    margin: 0 auto 40px;
+    line-height: 1.75;
+    font-weight: 400;
+    animation: fadeUp 0.9s ease 0.5s both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Glass CTA Card */
+  .hero-cta-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 20px 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.1);
+    animation: fadeUp 1s ease 0.7s both;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-glass-primary {
+    background: var(--azure);
+    color: white;
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 25px rgba(0,122,255,0.4);
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-glass-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+    transform: translateX(-100%);
+    transition: transform 0.5s ease;
+  }
+
+  .btn-glass-primary:hover::before { transform: translateX(100%); }
+
+  .btn-glass-primary:hover {
+    box-shadow: 0 0 40px rgba(0,122,255,0.6);
+    transform: translateY(-2px);
+  }
+
+  .btn-glass-secondary {
+    background: transparent;
+    color: rgba(255,255,255,0.8);
+    padding: 14px 28px;
+    border-radius: 50px;
+    font-size: 0.93rem;
+    font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-glass-secondary:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.35);
+    color: white;
+  }
+
+  /* Scroll hint */
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: fadeUp 1s ease 1s both;
+    z-index: 2;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(180deg, var(--azure) 0%, transparent 100%);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    50.01% { transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* ===================== SECTION BASE ===================== */
+  section { position: relative; z-index: 1; }
+
+  .section-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .section-pad { padding: 100px 0; }
+
+  .section-tag {
+    display: inline-block;
+    background: rgba(0,122,255,0.12);
+    border: 1px solid rgba(0,122,255,0.25);
+    color: var(--azure);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 50px;
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    margin-bottom: 14px;
+  }
+
+  .section-sub {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    max-width: 500px;
+    line-height: 1.7;
+  }
+
+  /* Glass card base */
+  .glass-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 24px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .glass-card:hover {
+    background: rgba(255,255,255,0.09);
+    border-color: rgba(255,255,255,0.18);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+
+  /* Animated gradient border */
+  .grad-border {
+    position: relative;
+  }
+
+  .grad-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--azure), var(--purple), #38bdf8, var(--azure));
+    background-size: 300%;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: borderSpin 4s linear infinite;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .grad-border:hover::before { opacity: 1; }
+
+  @keyframes borderSpin {
+    from { background-position: 0% 50%; }
+    to   { background-position: 300% 50%; }
+  }
+
+  /* Float animation */
+  .float-anim {
+    animation: floatCard 6s ease-in-out infinite;
+  }
+
+  .float-anim:nth-child(2) { animation-delay: -1s; }
+  .float-anim:nth-child(3) { animation-delay: -2s; }
+  .float-anim:nth-child(4) { animation-delay: -3s; }
+  .float-anim:nth-child(5) { animation-delay: -4s; }
+
+  @keyframes floatCard {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* Reveal on scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1), transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal-left.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* ===================== SERVICES ===================== */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto auto;
+    gap: 20px;
+    margin-top: 52px;
+  }
+
+  .srv-card {
+    padding: 32px 28px;
+    cursor: pointer;
+  }
+
+  .srv-card:nth-child(1) { grid-column: span 5; }
+  .srv-card:nth-child(2) { grid-column: span 4; }
+  .srv-card:nth-child(3) { grid-column: span 3; }
+  .srv-card:nth-child(4) { grid-column: span 6; }
+  .srv-card:nth-child(5) { grid-column: span 6; }
+
+  .srv-icon {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 20px;
+    background: rgba(0,122,255,0.15);
+    border: 1px solid rgba(0,122,255,0.25);
+  }
+
+  .srv-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
+  }
+
+  .srv-card p {
+    font-size: 0.87rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  .srv-badge {
+    display: inline-block;
+    margin-top: 14px;
+    background: rgba(0,122,255,0.12);
+    border: 1px solid rgba(0,122,255,0.2);
+    color: var(--azure);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 50px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ===================== STATS ===================== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-top: 52px;
+  }
+
+  .stat-glass {
+    padding: 36px 24px;
+    text-align: center;
+  }
+
+  .stat-glass .stat-icon {
+    font-size: 1.8rem;
+    margin-bottom: 14px;
+    display: block;
+    filter: drop-shadow(0 0 12px rgba(0,122,255,0.5));
+  }
+
+  .stat-glass .stat-num {
+    font-size: 2.8rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #fff 0%, var(--azure) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-glass .stat-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* ===================== PROCESS ===================== */
+  .process-timeline {
+    position: relative;
+    margin-top: 64px;
+    padding: 0 0 0 48px;
+  }
+
+  .timeline-line {
+    position: absolute;
+    left: 16px;
+    top: 20px;
+    bottom: 20px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--azure) 0%, var(--purple) 100%);
+    opacity: 0.3;
+  }
+
+  .timeline-progress {
+    position: absolute;
+    left: 16px;
+    top: 20px;
+    width: 2px;
+    height: 0%;
+    background: linear-gradient(180deg, var(--azure) 0%, var(--purple) 100%);
+    transition: height 1.5s ease;
+    box-shadow: 0 0 12px rgba(0,122,255,0.6);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 32px;
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+  }
+
+  .timeline-node {
+    position: absolute;
+    left: -48px;
+    top: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(0,122,255,0.15);
+    border: 2px solid var(--azure);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--azure);
+    box-shadow: 0 0 16px rgba(0,122,255,0.3);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .timeline-item:hover .timeline-node {
+    background: var(--azure);
+    color: white;
+    box-shadow: 0 0 24px rgba(0,122,255,0.6);
+    transform: scale(1.15);
+  }
+
+  .timeline-content {
+    padding: 24px 28px;
+    flex: 1;
+  }
+
+  .timeline-content h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .timeline-content p {
+    font-size: 0.87rem;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  .timeline-tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.72rem;
+    color: var(--azure);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* ===================== MAP ===================== */
+  .map-section {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .map-svg-wrap {
+    position: relative;
+    margin-top: 48px;
+    border-radius: 28px;
+    overflow: hidden;
+    padding: 4px;
+    background: linear-gradient(135deg, rgba(0,122,255,0.2) 0%, rgba(108,99,255,0.2) 100%);
+  }
+
+  .map-svg-inner {
+    background: rgba(6,13,31,0.8);
+    backdrop-filter: blur(10px);
+    border-radius: 24px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .map-svg-inner svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .city-dot {
+    cursor: pointer;
+  }
+
+  .city-dot circle.outer {
+    animation: cityPulse 2.5s ease-in-out infinite;
+  }
+
+  .city-dot:nth-child(2) circle.outer { animation-delay: -0.5s; }
+  .city-dot:nth-child(3) circle.outer { animation-delay: -1s; }
+  .city-dot:nth-child(4) circle.outer { animation-delay: -1.5s; }
+  .city-dot:nth-child(5) circle.outer { animation-delay: -2s; }
+  .city-dot:nth-child(6) circle.outer { animation-delay: -0.3s; }
+
+  @keyframes cityPulse {
+    0%, 100% { r: 10; opacity: 0.4; }
+    50% { r: 18; opacity: 0; }
+  }
+
+  .map-cities-list {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+    justify-content: center;
+  }
+
+  .map-city-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  .map-city-tag::before {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--azure);
+    box-shadow: 0 0 8px var(--azure);
+    flex-shrink: 0;
+  }
+
+  /* ===================== PRICING ===================== */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 52px;
+    align-items: start;
+  }
+
+  .price-card {
+    padding: 36px 28px;
+    position: relative;
+  }
+
+  .price-card.featured-glass {
+    background: rgba(0,122,255,0.1);
+    border-color: rgba(0,122,255,0.3);
+    transform: scale(1.03);
+  }
+
+  .price-card.featured-glass:hover {
+    transform: scale(1.03) translateY(-8px);
+  }
+
+  .price-badge-top {
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, var(--azure) 0%, var(--purple) 100%);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 18px;
+    border-radius: 50px;
+    white-space: nowrap;
+  }
+
+  .price-tier {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--azure);
+    margin-bottom: 10px;
+  }
+
+  .price-amount {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .price-period {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+  }
+
+  .price-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+    margin: 20px 0;
+  }
+
+  .price-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .price-features li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  .price-features li::before {
+    content: '';
+    width: 18px; height: 18px;
+    flex-shrink: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23007aff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/contain no-repeat;
+  }
+
+  /* ===================== FAQ ===================== */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 52px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .faq-item {
+    border-radius: 18px;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .faq-question {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    gap: 16px;
+    user-select: none;
+  }
+
+  .faq-icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(0,122,255,0.12);
+    border: 1px solid rgba(0,122,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.9rem;
+    color: var(--azure);
+    transition: all 0.3s;
+  }
+
+  .faq-item.open .faq-icon {
+    background: var(--azure);
+    color: white;
+    transform: rotate(45deg);
+  }
+
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .faq-item.open .faq-answer { max-height: 200px; }
+
+  .faq-answer-inner {
+    padding: 0 24px 20px;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  /* ===================== FOOTER ===================== */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 72px 0 32px;
+    background: rgba(6,13,31,0.9);
+    backdrop-filter: blur(10px);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: 48px;
+    margin-bottom: 52px;
+  }
+
+  .footer-brand p {
+    font-size: 0.87rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin: 14px 0 24px;
+    max-width: 260px;
+  }
+
+  .footer-socials {
+    display: flex;
+    gap: 10px;
+  }
+
+  .footer-social-btn {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .footer-social-btn:hover {
+    background: var(--azure);
+    border-color: var(--azure);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,122,255,0.35);
+  }
+
+  .footer-col h4 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 18px;
+  }
+
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+  .footer-col a {
+    text-decoration: none;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.88rem;
+    transition: color 0.3s;
+  }
+
+  .footer-col a:hover { color: white; }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.25);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,122,255,0.1);
+    border: 1px solid rgba(0,122,255,0.2);
+    border-radius: 50px;
+    padding: 5px 14px;
+    color: var(--azure);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 900px) {
+    .services-grid { grid-template-columns: 1fr 1fr; }
+    .srv-card { grid-column: span 6 !important; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .price-card.featured-glass { transform: scale(1); }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .nav-links { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .services-grid { display: flex; flex-direction: column; }
+    .stats-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .map-svg-inner { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- BG EFFECTS -->
+<div class="bg-mesh">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="blob blob-4"></div>
+</div>
+<div class="bg-grid"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">CARGO.UZ</a>
+    <ul class="nav-links">
+      <li><a href="#services">Услуги</a></li>
+      <li><a href="#process">Процесс</a></li>
+      <li><a href="#pricing">Тарифы</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta-btn">Рассчитать →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="hero-eyebrow">Международная логистика · Ташкент</div>
+    <h1>ДОСТАВКА БУДУЩЕГО.<br><span class="gradient-text">СЕГОДНЯ.</span></h1>
+    <p class="hero-sub">Мы везём из Китая, ОАЭ, Турции, России и Европы — быстро, умно и прозрачно. Отслеживайте каждый этап в реальном времени.</p>
+    <div class="hero-cta-card">
+      <a href="#pricing" class="btn-glass-primary">Рассчитать стоимость</a>
+      <a href="#services" class="btn-glass-secondary">Все услуги</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Скролл</span>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section-pad" id="services">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center">
+      <span class="section-tag">Направления</span>
+      <h2 class="section-title">Доставка из 5 ключевых направлений</h2>
+      <p class="section-sub" style="margin:0 auto">Налаженные маршруты, проверенные партнёры, полная таможня под ключ.</p>
+    </div>
+    <div class="services-grid">
+
+      <div class="srv-card glass-card grad-border float-anim reveal" style="transition-delay:0.05s">
+        <div class="srv-icon">🇨🇳</div>
+        <h3>Доставка из Китая</h3>
+        <p>Alibaba, 1688, Taobao, JD. Консолидация, авиа и море. Собственный склад в Гуанчжоу и Иу.</p>
+        <span class="srv-badge">от $2/кг · 15 дней</span>
+      </div>
+
+      <div class="srv-card glass-card grad-border float-anim reveal" style="transition-delay:0.1s">
+        <div class="srv-icon">🇦🇪</div>
+        <h3>ОАЭ — Узбекистан</h3>
+        <p>Дубай, Шарджа. Электроника, ювелирные изделия, брендовые товары класса люкс.</p>
+        <span class="srv-badge">от 7 дней</span>
+      </div>
+
+      <div class="srv-card glass-card grad-border float-anim reveal" style="transition-delay:0.15s">
+        <div class="srv-icon">🇹🇷</div>
+        <h3>Турция</h3>
+        <p>Стамбул, Измир. Текстиль, одежда, строительные материалы, продукты питания.</p>
+        <span class="srv-badge">от 10 дней</span>
+      </div>
+
+      <div class="srv-card glass-card grad-border float-anim reveal" style="transition-delay:0.2s">
+        <div class="srv-icon">🇷🇺</div>
+        <h3>Россия · Авто и оборудование</h3>
+        <p>Москва, Санкт-Петербург. Автозапчасти, промышленное оборудование, FMCG. Прямые TIR-маршруты без перегрузки.</p>
+        <span class="srv-badge">от 5 дней</span>
+      </div>
+
+      <div class="srv-card glass-card grad-border float-anim reveal" style="transition-delay:0.25s">
+        <div class="srv-icon">🇪🇺</div>
+        <h3>Европа · Прямые рейсы</h3>
+        <p>Германия, Италия, Польша, Франция. Авто, мебель, техника, косметика. Полная документация и сертификация.</p>
+        <span class="srv-badge">от 20 дней</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="section-pad" id="stats">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center">
+      <span class="section-tag">Цифры</span>
+      <h2 class="section-title">CARGO.UZ в цифрах</h2>
+    </div>
+    <div class="stats-grid" id="stats-grid">
+
+      <div class="stat-glass glass-card reveal" style="transition-delay:0.05s">
+        <span class="stat-icon">📦</span>
+        <div class="stat-num" data-target="15000" data-suffix="+">0</div>
+        <div class="stat-label">Грузов доставлено</div>
+      </div>
+
+      <div class="stat-glass glass-card reveal" style="transition-delay:0.1s">
+        <span class="stat-icon">🌍</span>
+        <div class="stat-num" data-target="5" data-suffix="">0</div>
+        <div class="stat-label">Направлений</div>
+      </div>
+
+      <div class="stat-glass glass-card reveal" style="transition-delay:0.15s">
+        <span class="stat-icon">⭐</span>
+        <div class="stat-num" data-target="98" data-suffix="%">0</div>
+        <div class="stat-label">Довольных клиентов</div>
+      </div>
+
+      <div class="stat-glass glass-card reveal" style="transition-delay:0.2s">
+        <span class="stat-icon">🏆</span>
+        <div class="stat-num" data-target="10" data-suffix="">0</div>
+        <div class="stat-label">Лет на рынке</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="section-pad" id="process">
+  <div class="section-inner">
+    <div class="reveal">
+      <span class="section-tag">Как это работает</span>
+      <h2 class="section-title">Простой процесс доставки</h2>
+      <p class="section-sub">От заявки до вашего склада — каждый шаг прозрачен и отслеживается онлайн.</p>
+    </div>
+    <div class="process-timeline" id="process-timeline">
+      <div class="timeline-line"></div>
+      <div class="timeline-progress" id="timeline-progress"></div>
+
+      <div class="timeline-item reveal" style="transition-delay:0.05s">
+        <div class="timeline-node">1</div>
+        <div class="timeline-content glass-card">
+          <h4>Заявка и расчёт стоимости</h4>
+          <p>Оставьте заявку онлайн или свяжитесь с менеджером. Мы рассчитаем точную стоимость и сроки в течение 30 минут.</p>
+          <span class="timeline-tag">→ 30 минут</span>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal" style="transition-delay:0.1s">
+        <div class="timeline-node">2</div>
+        <div class="timeline-content glass-card">
+          <h4>Закупка и приёмка на склад</h4>
+          <p>Если нужен выкуп — платите нам в сумах, мы покупаем товар у поставщика. Принимаем груз на наши склады за рубежом.</p>
+          <span class="timeline-tag">→ 1-3 дня</span>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal" style="transition-delay:0.15s">
+        <div class="timeline-node">3</div>
+        <div class="timeline-content glass-card">
+          <h4>Упаковка, маркировка и отправка</h4>
+          <p>Профессиональная упаковка, страхование и оформление всех необходимых документов для таможни.</p>
+          <span class="timeline-tag">→ 1 день</span>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal" style="transition-delay:0.2s">
+        <div class="timeline-node">4</div>
+        <div class="timeline-content glass-card">
+          <h4>Транзит и таможенное оформление</h4>
+          <p>Ваш груз движется по оптимальному маршруту. Отслеживайте в личном кабинете. Мы сами оформляем таможню в Узбекистане.</p>
+          <span class="timeline-tag">→ 5–20 дней</span>
+        </div>
+      </div>
+
+      <div class="timeline-item reveal" style="transition-delay:0.25s">
+        <div class="timeline-node">5</div>
+        <div class="timeline-content glass-card">
+          <h4>Доставка до вашего склада</h4>
+          <p>Довозим груз до вашего адреса в Ташкенте или любом городе Узбекистана. Уведомляем за день до прибытия.</p>
+          <span class="timeline-tag">→ Готово!</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="section-pad map-section" id="map">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center">
+      <span class="section-tag">География</span>
+      <h2 class="section-title">Наша глобальная сеть</h2>
+      <p class="section-sub" style="margin:0 auto">Собственные склады и партнёры в ключевых торговых центрах мира.</p>
+    </div>
+    <div class="map-svg-wrap reveal" style="margin-top:48px">
+      <div class="map-svg-inner">
+        <svg viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg">
+          <!-- Simplified world map outline -->
+          <defs>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- Continents (simplified) -->
+          <!-- Europe -->
+          <path d="M410,80 L430,75 L450,70 L465,78 L480,72 L490,80 L485,95 L475,100 L460,105 L445,110 L430,108 L415,100 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          <!-- Russia -->
+          <path d="M480,55 L550,45 L640,50 L680,60 L700,75 L680,85 L640,80 L590,82 L550,78 L510,82 L490,80 L480,70 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          <!-- Asia/China area -->
+          <path d="M580,90 L650,82 L720,88 L750,100 L760,120 L740,140 L710,145 L680,140 L650,130 L620,118 L590,110 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          <!-- Middle East -->
+          <path d="M490,120 L530,112 L560,118 L565,140 L545,152 L515,150 L492,138 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          <!-- Africa -->
+          <path d="M430,150 L470,140 L495,155 L490,200 L475,230 L450,235 L430,220 L418,195 L415,170 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          <!-- Americas -->
+          <path d="M160,80 L200,75 L220,90 L215,130 L200,160 L175,170 L155,155 L145,120 L150,95 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          <path d="M170,180 L195,175 L205,210 L195,250 L175,255 L160,240 L155,210 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          <!-- Uzbekistan (highlight) -->
+          <path d="M555,100 L575,96 L585,105 L578,115 L560,118 L548,112 Z" fill="rgba(0,122,255,0.25)" stroke="var(--azure)" stroke-width="1.5"/>
+
+          <!-- Connection lines -->
+          <line x1="698" y1="120" x2="565" y2="108" stroke="rgba(0,122,255,0.3)" stroke-width="1" stroke-dasharray="4 3"/>
+          <line x1="527" y1="135" x2="565" y2="108" stroke="rgba(0,122,255,0.3)" stroke-width="1" stroke-dasharray="4 3"/>
+          <line x1="447" y1="88" x2="565" y2="108" stroke="rgba(0,122,255,0.3)" stroke-width="1" stroke-dasharray="4 3"/>
+          <line x1="598" y1="62" x2="565" y2="108" stroke="rgba(0,122,255,0.3)" stroke-width="1" stroke-dasharray="4 3"/>
+          <line x1="445" y1="210" x2="565" y2="108" stroke="rgba(108,99,255,0.25)" stroke-width="1" stroke-dasharray="4 3"/>
+
+          <!-- City dots -->
+          <!-- Guangzhou China -->
+          <g class="city-dot" filter="url(#glow)">
+            <circle class="outer" cx="698" cy="120" r="10" fill="rgba(0,122,255,0.15)" stroke="none"/>
+            <circle cx="698" cy="120" r="5" fill="var(--azure)" opacity="0.9"/>
+            <circle cx="698" cy="120" r="2.5" fill="white"/>
+            <text x="706" y="116" font-size="9" fill="rgba(255,255,255,0.7)" font-family="Plus Jakarta Sans">Гуанчжоу</text>
+          </g>
+
+          <!-- Dubai UAE -->
+          <g class="city-dot" filter="url(#glow)">
+            <circle class="outer" cx="527" cy="135" r="10" fill="rgba(0,122,255,0.15)" stroke="none"/>
+            <circle cx="527" cy="135" r="5" fill="var(--azure)" opacity="0.9"/>
+            <circle cx="527" cy="135" r="2.5" fill="white"/>
+            <text x="536" y="131" font-size="9" fill="rgba(255,255,255,0.7)" font-family="Plus Jakarta Sans">Дубай</text>
+          </g>
+
+          <!-- Istanbul Turkey -->
+          <g class="city-dot" filter="url(#glow)">
+            <circle class="outer" cx="447" cy="88" r="10" fill="rgba(108,99,255,0.15)" stroke="none"/>
+            <circle cx="447" cy="88" r="5" fill="var(--purple)" opacity="0.9"/>
+            <circle cx="447" cy="88" r="2.5" fill="white"/>
+            <text x="456" y="84" font-size="9" fill="rgba(255,255,255,0.7)" font-family="Plus Jakarta Sans">Стамбул</text>
+          </g>
+
+          <!-- Moscow Russia -->
+          <g class="city-dot" filter="url(#glow)">
+            <circle class="outer" cx="478" cy="62" r="10" fill="rgba(0,122,255,0.15)" stroke="none"/>
+            <circle cx="478" cy="62" r="5" fill="var(--azure)" opacity="0.9"/>
+            <circle cx="478" cy="62" r="2.5" fill="white"/>
+            <text x="487" y="58" font-size="9" fill="rgba(255,255,255,0.7)" font-family="Plus Jakarta Sans">Москва</text>
+          </g>
+
+          <!-- Frankfurt Europe -->
+          <g class="city-dot" filter="url(#glow)">
+            <circle class="outer" cx="425" cy="75" r="10" fill="rgba(108,99,255,0.15)" stroke="none"/>
+            <circle cx="425" cy="75" r="5" fill="var(--purple)" opacity="0.9"/>
+            <circle cx="425" cy="75" r="2.5" fill="white"/>
+            <text x="434" y="71" font-size="9" fill="rgba(255,255,255,0.7)" font-family="Plus Jakarta Sans">Франкфурт</text>
+          </g>
+
+          <!-- Tashkent (hub) -->
+          <g class="city-dot" filter="url(#glow)">
+            <circle class="outer" cx="565" cy="108" r="14" fill="rgba(0,122,255,0.2)" stroke="none"/>
+            <circle cx="565" cy="108" r="8" fill="var(--azure)" opacity="1"/>
+            <circle cx="565" cy="108" r="4" fill="white"/>
+            <text x="576" y="104" font-size="10" fill="white" font-weight="bold" font-family="Plus Jakarta Sans">Ташкент</text>
+          </g>
+
+        </svg>
+      </div>
+    </div>
+    <div class="map-cities-list reveal" style="transition-delay:0.2s">
+      <div class="map-city-tag">Гуанчжоу · Иу</div>
+      <div class="map-city-tag">Дубай · Шарджа</div>
+      <div class="map-city-tag">Стамбул · Измир</div>
+      <div class="map-city-tag">Москва · СПб</div>
+      <div class="map-city-tag">Берлин · Варшава · Милан</div>
+      <div class="map-city-tag">Ташкент (ХАБ)</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section-pad" id="pricing">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center">
+      <span class="section-tag">Тарифы</span>
+      <h2 class="section-title">Прозрачные тарифы</h2>
+      <p class="section-sub" style="margin:0 auto">Никаких скрытых комиссий. Платите только за то, что заказываете.</p>
+    </div>
+    <div class="pricing-grid">
+
+      <div class="price-card glass-card grad-border reveal" style="transition-delay:0.05s">
+        <div class="price-tier">Стандарт</div>
+        <div class="price-amount">$3<span style="font-size:1.4rem;font-weight:500;color:var(--text-secondary)">/кг</span></div>
+        <div class="price-period">Авиа из Китая · от 15 дней</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li>Авиа и морская доставка</li>
+          <li>Базовый трекинг</li>
+          <li>Консолидация грузов</li>
+          <li>Email-поддержка</li>
+          <li>Страховка до $500</li>
+        </ul>
+        <button class="btn-glass-secondary" style="width:100%;padding:14px;border-radius:14px;font-size:0.95rem">Выбрать тариф</button>
+      </div>
+
+      <div class="price-card glass-card featured-glass grad-border reveal" style="transition-delay:0.12s">
+        <div class="price-badge-top">Популярный выбор</div>
+        <div class="price-tier">Экспресс</div>
+        <div class="price-amount">$7<span style="font-size:1.4rem;font-weight:500;color:var(--text-secondary)">/кг</span></div>
+        <div class="price-period">Приоритет · от 7 дней</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li>Приоритетная авиадоставка</li>
+          <li>GPS-трекинг онлайн</li>
+          <li>Выкуп товара включён</li>
+          <li>Поддержка 24/7</li>
+          <li>Страховка до $5 000</li>
+          <li>Таможня под ключ</li>
+        </ul>
+        <button class="btn-glass-primary" style="width:100%;padding:14px;border-radius:14px;font-size:0.95rem;border:none">Выбрать тариф</button>
+      </div>
+
+      <div class="price-card glass-card grad-border reveal" style="transition-delay:0.2s">
+        <div class="price-tier">VIP</div>
+        <div class="price-amount" style="font-size:2rem">По запросу</div>
+        <div class="price-period">Индивидуальные условия</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li>Персональный менеджер</li>
+          <li>Чартерные рейсы</li>
+          <li>Нестандартные грузы</li>
+          <li>Поддержка 24/7</li>
+          <li>Страховка без лимита</li>
+          <li>Таможня + юридическое сопровождение</li>
+        </ul>
+        <button class="btn-glass-secondary" style="width:100%;padding:14px;border-radius:14px;font-size:0.95rem">Связаться с нами</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section-pad" id="faq">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center">
+      <span class="section-tag">FAQ</span>
+      <h2 class="section-title">Часто задаваемые вопросы</h2>
+      <p class="section-sub" style="margin:0 auto">Не нашли ответ? Напишите нам — ответим в течение 15 минут.</p>
+    </div>
+    <div class="faq-list reveal" style="transition-delay:0.1s">
+
+      <div class="faq-item glass-card">
+        <div class="faq-question" onclick="toggleFAQ(this)">
+          Как рассчитать стоимость доставки?
+          <div class="faq-icon">+</div>
+        </div>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">Стоимость рассчитывается исходя из веса, объёма, страны отправки и срочности. Используйте наш онлайн-калькулятор или свяжитесь с менеджером — бесплатный расчёт за 30 минут. Минимальный вес заказа — 1 кг.</div>
+        </div>
+      </div>
+
+      <div class="faq-item glass-card">
+        <div class="faq-question" onclick="toggleFAQ(this)">
+          Можете ли вы купить товар за меня?
+          <div class="faq-icon">+</div>
+        </div>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">Да! Услуга выкупа включена в тарифы Экспресс и VIP, а также доступна за дополнительную комиссию в 3% для тарифа Стандарт. Вы платите нам в сумах — мы оплачиваем поставщику в валюте. Принимаем Payme, Click, Uzcard, Humo.</div>
+        </div>
+      </div>
+
+      <div class="faq-item glass-card">
+        <div class="faq-question" onclick="toggleFAQ(this)">
+          Как отследить свой груз?
+          <div class="faq-icon">+</div>
+        </div>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">После оформления заявки вы получаете доступ в личный кабинет, где видите статус груза в режиме реального времени. Также мы автоматически отправляем SMS и уведомления в Telegram на каждом этапе доставки.</div>
+        </div>
+      </div>
+
+      <div class="faq-item glass-card">
+        <div class="faq-question" onclick="toggleFAQ(this)">
+          Что происходит, если груз повреждён или утерян?
+          <div class="faq-icon">+</div>
+        </div>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">Все грузы застрахованы согласно выбранному тарифу. При подтверждённом повреждении или утере мы выплачиваем полную компенсацию в течение 14 рабочих дней. Для VIP-клиентов — в течение 3 дней.</div>
+        </div>
+      </div>
+
+      <div class="faq-item glass-card">
+        <div class="faq-question" onclick="toggleFAQ(this)">
+          Доставляете ли вы в регионы Узбекистана?
+          <div class="faq-icon">+</div>
+        </div>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">Да, доставляем по всему Узбекистану: Самарканд, Бухара, Наманган, Андижан, Фергана, Нукус, Карши и другие города. Доставка в регионы занимает 1-2 дня после прибытия в Ташкент.</div>
+        </div>
+      </div>
+
+      <div class="faq-item glass-card">
+        <div class="faq-question" onclick="toggleFAQ(this)">
+          Какие товары вы не перевозите?
+          <div class="faq-icon">+</div>
+        </div>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">Мы не перевозим запрещённые товары: оружие, наркотики, взрывчатые вещества, а также товары, запрещённые к ввозу в Узбекистан. По некоторым категориям (например, алкоголь, лекарства) требуется специальная лицензия — свяжитесь с нами для уточнения.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section-pad" id="contact">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center">
+      <span class="section-tag">Контакты</span>
+      <h2 class="section-title">Начните прямо сейчас</h2>
+      <p class="section-sub" style="margin:0 auto">Оставьте заявку — мы перезвоним в течение 15 минут в рабочее время.</p>
+    </div>
+    <div style="max-width:640px;margin:48px auto 0" class="reveal" style="transition-delay:0.1s">
+      <div class="glass-card" style="padding:44px 40px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div>
+            <label style="display:block;font-size:0.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:8px">Ваше имя</label>
+            <input type="text" placeholder="Алишер" style="width:100%;padding:13px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:white;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.93rem;outline:none;transition:all 0.3s" onfocus="this.style.borderColor='rgba(0,122,255,0.5)';this.style.background='rgba(0,122,255,0.05)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)';this.style.background='rgba(255,255,255,0.05)'">
+          </div>
+          <div>
+            <label style="display:block;font-size:0.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:8px">Телефон</label>
+            <input type="tel" placeholder="+998 __ ___ __ __" style="width:100%;padding:13px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:white;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.93rem;outline:none;transition:all 0.3s" onfocus="this.style.borderColor='rgba(0,122,255,0.5)';this.style.background='rgba(0,122,255,0.05)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)';this.style.background='rgba(255,255,255,0.05)'">
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <label style="display:block;font-size:0.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:8px">Направление</label>
+          <select style="width:100%;padding:13px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:rgba(255,255,255,0.8);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.93rem;outline:none;appearance:none;transition:all 0.3s">
+            <option value="" style="background:#060d1f">Выберите страну отправки</option>
+            <option style="background:#060d1f">Китай</option>
+            <option style="background:#060d1f">ОАЭ</option>
+            <option style="background:#060d1f">Турция</option>
+            <option style="background:#060d1f">Россия</option>
+            <option style="background:#060d1f">Европа</option>
+          </select>
+        </div>
+        <div style="margin-top:16px">
+          <label style="display:block;font-size:0.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:8px">Описание груза</label>
+          <textarea placeholder="Тип товара, примерный вес, размеры..." rows="4" style="width:100%;padding:13px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:white;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.93rem;outline:none;resize:vertical;transition:all 0.3s" onfocus="this.style.borderColor='rgba(0,122,255,0.5)';this.style.background='rgba(0,122,255,0.05)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)';this.style.background='rgba(255,255,255,0.05)'"></textarea>
+        </div>
+        <button class="btn-glass-primary" style="width:100%;padding:16px;border-radius:14px;font-size:1rem;margin-top:20px;border:none;cursor:pointer">
+          Отправить заявку &rarr;
+        </button>
+        <p style="text-align:center;margin-top:14px;font-size:0.8rem;color:rgba(255,255,255,0.3)">Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности</p>
+      </div>
+
+      <div style="display:flex;gap:16px;margin-top:20px;flex-wrap:wrap;justify-content:center">
+        <a href="#" style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 20px;text-decoration:none;color:rgba(255,255,255,0.7);font-size:0.88rem;font-weight:500;transition:all 0.3s;flex:1;min-width:160px;justify-content:center" onmouseover="this.style.background='rgba(0,122,255,0.1)';this.style.borderColor='rgba(0,122,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.05)';this.style.borderColor='rgba(255,255,255,0.1)'">📱 Telegram</a>
+        <a href="#" style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 20px;text-decoration:none;color:rgba(255,255,255,0.7);font-size:0.88rem;font-weight:500;transition:all 0.3s;flex:1;min-width:160px;justify-content:center" onmouseover="this.style.background='rgba(0,122,255,0.1)';this.style.borderColor='rgba(0,122,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.05)';this.style.borderColor='rgba(255,255,255,0.1)'">💬 WhatsApp</a>
+        <a href="#" style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 20px;text-decoration:none;color:rgba(255,255,255,0.7);font-size:0.88rem;font-weight:500;transition:all 0.3s;flex:1;min-width:160px;justify-content:center" onmouseover="this.style.background='rgba(0,122,255,0.1)';this.style.borderColor='rgba(0,122,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.05)';this.style.borderColor='rgba(255,255,255,0.1)'">📞 +998 71 200 0001</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="section-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo" style="font-size:1.6rem">CARGO.UZ</a>
+        <p>Международная логистика нового поколения. Доставка из Китая, ОАЭ, Турции, России и Европы в Узбекистан.</p>
+        <div class="footer-socials">
+          <a href="#" class="footer-social-btn">📱</a>
+          <a href="#" class="footer-social-btn">💬</a>
+          <a href="#" class="footer-social-btn">📸</a>
+          <a href="#" class="footer-social-btn">▶️</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Услуги</h4>
+        <ul>
+          <li><a href="#">Доставка из Китая</a></li>
+          <li><a href="#">Доставка из ОАЭ</a></li>
+          <li><a href="#">Доставка из Турции</a></li>
+          <li><a href="#">Доставка из России</a></li>
+          <li><a href="#">Доставка из Европы</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Компания</h4>
+        <ul>
+          <li><a href="#">О нас</a></li>
+          <li><a href="#">Блог</a></li>
+          <li><a href="#">Партнёрам</a></li>
+          <li><a href="#">Вакансии</a></li>
+          <li><a href="#">Пресса</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Помощь</h4>
+        <ul>
+          <li><a href="#">Личный кабинет</a></li>
+          <li><a href="#">Отследить груз</a></li>
+          <li><a href="#">Калькулятор</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Политика</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2025 CARGO.UZ &mdash; Все права защищены</span>
+      <div class="footer-badge">
+        <span style="width:6px;height:6px;background:#00ff88;border-radius:50%;box-shadow:0 0 6px #00ff88;display:inline-block"></span>
+        Все системы работают
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===================== NAV SCROLL ===================== */
+window.addEventListener('scroll', function() {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ===================== INTERSECTION OBSERVER ===================== */
+const revealObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal, .reveal-left').forEach(function(el) {
+  revealObserver.observe(el);
+});
+
+/* ===================== STATS COUNTER ===================== */
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target, 10);
+  const suffix = el.dataset.suffix || '';
+  const duration = 2000;
+  const startTime = performance.now();
+
+  function update(currentTime) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(eased * target);
+    el.textContent = current.toLocaleString() + suffix;
+    if (progress < 1) requestAnimationFrame(update);
+  }
+
+  requestAnimationFrame(update);
+}
+
+const statsObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.stat-num').forEach(animateCounter);
+      statsObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+const statsGrid = document.getElementById('stats-grid');
+if (statsGrid) statsObserver.observe(statsGrid);
+
+/* ===================== 3D TILT (JS mouse tracking) ===================== */
+document.querySelectorAll('.glass-card').forEach(function(card) {
+  card.addEventListener('mousemove', function(e) {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const midX = rect.width / 2;
+    const midY = rect.height / 2;
+    const rotX = (y - midY) / midY * -6;
+    const rotY = (x - midX) / midX * 6;
+    card.style.transform = 'perspective(800px) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg) scale(1.02)';
+  });
+
+  card.addEventListener('mouseleave', function() {
+    card.style.transform = '';
+  });
+});
+
+/* ===================== TIMELINE PROGRESS ===================== */
+const timelineSection = document.getElementById('process-timeline');
+const timelineProgress = document.getElementById('timeline-progress');
+
+if (timelineSection && timelineProgress) {
+  const tlObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        timelineProgress.style.height = '100%';
+        tlObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  tlObserver.observe(timelineSection);
+}
+
+/* ===================== FAQ ===================== */
+function toggleFAQ(questionEl) {
+  const item = questionEl.parentElement;
+  const isOpen = item.classList.contains('open');
+
+  // Close all
+  document.querySelectorAll('.faq-item').forEach(function(el) {
+    el.classList.remove('open');
+  });
+
+  // Open clicked if it was closed
+  if (!isOpen) item.classList.add('open');
+}
+
+/* ===================== SHIMMER on service cards (extra hover effect) ===================== */
+document.querySelectorAll('.srv-card').forEach(function(card) {
+  card.addEventListener('mousemove', function(e) {
+    const rect = card.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    card.style.background = 'radial-gradient(circle at ' + x + '% ' + y + '%, rgba(0,122,255,0.1) 0%, rgba(255,255,255,0.04) 60%)';
+  });
+
+  card.addEventListener('mouseleave', function() {
+    card.style.background = '';
+  });
+});
+</script>
+</body>
+</html>

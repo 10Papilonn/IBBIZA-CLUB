@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARGO.UZ — Выберите концепцию</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #060606;
+  --surface: #111111;
+  --border: #1e1e1e;
+  --text: #f0f0f0;
+  --muted: #666;
+  --accent: #ffffff;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  cursor: none;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* CURSOR */
+#cursor {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s, background 0.3s, border-radius 0.3s;
+  mix-blend-mode: difference;
+}
+#cursor.big {
+  width: 56px;
+  height: 56px;
+  background: #fff;
+  border-radius: 50%;
+}
+
+/* PARTICLES CANVAS */
+#particles-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* ANIMATED GRADIENT BG */
+.bg-gradient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(255,255,255,0.02) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, rgba(100,100,255,0.03) 0%, transparent 50%),
+              radial-gradient(ellipse at 60% 80%, rgba(255,100,0,0.02) 0%, transparent 50%);
+  animation: bgPulse 15s ease infinite alternate;
+}
+@keyframes bgPulse {
+  0% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+/* CONTENT */
+.page-wrap {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 0 60px 80px;
+}
+
+/* HEADER */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 36px 0 0;
+  margin-bottom: 80px;
+}
+.logo {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 0.05em;
+  color: #fff;
+  text-decoration: none;
+}
+.logo .dot { color: #888; }
+.header-tag {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 8px 18px;
+}
+
+/* HERO TEXT */
+.hero-section {
+  text-align: center;
+  margin-bottom: 80px;
+}
+.hero-number {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(6rem, 18vw, 18rem);
+  line-height: 0.85;
+  color: rgba(255,255,255,0.04);
+  letter-spacing: -0.02em;
+  user-select: none;
+  pointer-events: none;
+  margin-bottom: -30px;
+  position: relative;
+  z-index: 0;
+}
+.hero-heading {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 7vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: #fff;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 20px;
+}
+.hero-sub {
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  font-weight: 400;
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+
+/* GRID */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-bottom: 60px;
+}
+
+/* CARD */
+.variant-card {
+  background: var(--surface);
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.4s, z-index 0s;
+  will-change: transform;
+  opacity: 0;
+  transform: translateY(40px);
+}
+.variant-card.fade-in {
+  animation: cardFadeIn 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+@keyframes cardFadeIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+.variant-card:hover {
+  z-index: 10;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.1);
+}
+
+/* COLOR PREVIEW */
+.card-preview {
+  height: 180px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.card-preview-gradient {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.4s ease;
+}
+.variant-card:hover .card-preview-gradient {
+  transform: scale(1.05);
+}
+.card-preview-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, var(--surface) 100%);
+  z-index: 1;
+}
+.card-preview-label {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  z-index: 2;
+  font-family: 'Anton', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.7);
+  background: rgba(0,0,0,0.4);
+  padding: 4px 10px;
+  backdrop-filter: blur(4px);
+}
+.card-variant-num {
+  position: absolute;
+  bottom: 16px;
+  right: 20px;
+  z-index: 2;
+  font-family: 'Anton', sans-serif;
+  font-size: 3rem;
+  color: rgba(255,255,255,0.15);
+  line-height: 1;
+}
+
+/* CARD BODY */
+.card-body {
+  padding: 24px 24px 28px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card-name-ru {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+  color: #fff;
+  line-height: 1;
+}
+.card-name-en {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.card-desc {
+  font-size: 0.85rem;
+  color: #888;
+  line-height: 1.55;
+  flex: 1;
+}
+.card-swatches {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.1);
+  flex-shrink: 0;
+}
+.swatch-label {
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  margin-left: 4px;
+}
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+  transition: background 0.3s;
+}
+.variant-card:hover .card-footer {
+  background: rgba(255,255,255,0.04);
+}
+.card-open-btn {
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.variant-card:hover .card-open-btn { color: #fff; }
+.btn-arrow {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  transition: border-color 0.3s, background 0.3s, transform 0.3s;
+}
+.variant-card:hover .btn-arrow {
+  border-color: rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.05);
+  transform: translateX(4px);
+}
+.card-tag {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--border);
+  padding: 4px 10px;
+}
+
+/* CARD SPECIFIC COLORS */
+/* V1 - Шёлковый путь: navy/gold */
+.v1 .card-preview-gradient {
+  background: linear-gradient(135deg, #0a1628 0%, #1a2d4a 40%, #2d4a6e 60%, #c9a96e 100%);
+}
+.v1:hover { box-shadow: 0 20px 80px rgba(201,169,110,0.2), 0 0 0 1px rgba(201,169,110,0.2); }
+.v1 .card-open-btn, .v1:hover .card-open-btn { color: #c9a96e; }
+.v1 .btn-arrow { border-color: rgba(201,169,110,0.3); }
+
+/* V2 - Неон Карго: black/cyan */
+.v2 .card-preview-gradient {
+  background: linear-gradient(135deg, #000000 0%, #030d11 50%, #00ffff 200%);
+  background: radial-gradient(ellipse at 70% 30%, rgba(0,255,255,0.4) 0%, transparent 60%), #000;
+}
+.v2:hover { box-shadow: 0 20px 80px rgba(0,255,255,0.15), 0 0 0 1px rgba(0,255,255,0.2); }
+.v2 .card-open-btn, .v2:hover .card-open-btn { color: #00ffff; }
+.v2 .btn-arrow { border-color: rgba(0,255,255,0.3); }
+
+/* V3 - Пустыня: sand/terracotta */
+.v3 .card-preview-gradient {
+  background: linear-gradient(135deg, #f5e6d0 0%, #e8c4a0 30%, #c45c26 70%, #8b2500 100%);
+}
+.v3:hover { box-shadow: 0 20px 80px rgba(196,92,38,0.25), 0 0 0 1px rgba(196,92,38,0.3); }
+.v3 .card-open-btn, .v3:hover .card-open-btn { color: #e8895a; }
+.v3 .btn-arrow { border-color: rgba(196,92,38,0.4); }
+
+/* V4 - Кристальный: white/blue */
+.v4 .card-preview-gradient {
+  background: linear-gradient(135deg, #e8f4fd 0%, #bde0f7 30%, #4facde 60%, #1a78c2 100%);
+}
+.v4:hover { box-shadow: 0 20px 80px rgba(79,172,222,0.25), 0 0 0 1px rgba(79,172,222,0.3); }
+.v4 .card-open-btn, .v4:hover .card-open-btn { color: #4facde; }
+.v4 .btn-arrow { border-color: rgba(79,172,222,0.4); }
+
+/* V5 - Жирный: black/red/yellow */
+.v5 .card-preview-gradient {
+  background: linear-gradient(135deg, #000000 0%, #111 40%, #ff0000 80%, #ffdd00 100%);
+}
+.v5:hover { box-shadow: 0 20px 80px rgba(255,0,0,0.2), 0 0 0 1px rgba(255,0,0,0.3); }
+.v5 .card-open-btn, .v5:hover .card-open-btn { color: #ff0000; }
+.v5 .btn-arrow { border-color: rgba(255,0,0,0.4); }
+
+/* V6 - Промышленный: dark/orange */
+.v6 .card-preview-gradient {
+  background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 40%, #ff6b00 80%, #ffcc00 100%);
+}
+.v6:hover { box-shadow: 0 20px 80px rgba(255,107,0,0.2), 0 0 0 1px rgba(255,107,0,0.3); }
+.v6 .card-open-btn, .v6:hover .card-open-btn { color: #ff6b00; }
+.v6 .btn-arrow { border-color: rgba(255,107,0,0.4); }
+
+/* BOTTOM STRIP */
+.bottom-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30px 0;
+  border-top: 1px solid var(--border);
+}
+.bottom-copy {
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+.bottom-contact {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.8rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.bottom-contact:hover { color: #fff; }
+
+/* DECORATIVE LINES */
+.deco-line {
+  position: fixed;
+  background: var(--border);
+  pointer-events: none;
+  z-index: 0;
+}
+.deco-line.v { width: 1px; top: 0; bottom: 0; }
+.deco-line.h { height: 1px; left: 0; right: 0; }
+
+/* GRID OVERLAY EFFECTS */
+.card-grid-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.variant-card:hover .card-grid-lines { opacity: 1; }
+
+/* PREVIEW ICONS */
+.preview-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  z-index: 1;
+  font-size: 3rem;
+  opacity: 0.3;
+  filter: drop-shadow(0 0 20px currentColor);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.variant-card:hover .preview-icon {
+  opacity: 0.5;
+  transform: translate(-50%,-50%) scale(1.1);
+}
+
+@media (max-width: 1100px) {
+  .cards-grid { grid-template-columns: repeat(2, 1fr); }
+  .page-wrap { padding: 0 30px 60px; }
+}
+@media (max-width: 700px) {
+  .cards-grid { grid-template-columns: 1fr; }
+  .page-wrap { padding: 0 20px 40px; }
+  header { flex-direction: column; gap: 16px; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<canvas id="particles-canvas"></canvas>
+<div class="bg-gradient"></div>
+
+<!-- DECORATIVE LINES -->
+<div class="deco-line v" style="left:60px"></div>
+<div class="deco-line v" style="right:60px"></div>
+
+<div class="page-wrap">
+  <!-- HEADER -->
+  <header>
+    <a href="#" class="logo">CARGO<span class="dot">.</span>UZ</a>
+    <div class="header-tag">Showcase · 2025</div>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero-section">
+    <div class="hero-number">6</div>
+    <h1 class="hero-heading">6 КОНЦЕПЦИЙ<br>САЙТА</h1>
+    <p class="hero-sub">Выберите вариант который вам нравится — каждый создан с уникальным стилем и характером.</p>
+  </div>
+
+  <!-- CARDS GRID -->
+  <div class="cards-grid" id="cardsGrid">
+
+    <!-- VARIANT 1 -->
+    <a href="variant-1.html" class="variant-card v1" data-delay="0">
+      <div class="card-preview">
+        <div class="card-preview-gradient"></div>
+        <div class="card-grid-lines"></div>
+        <div class="card-preview-overlay"></div>
+        <div class="card-preview-label">ВАРИАНТ 01</div>
+        <div class="card-variant-num">01</div>
+        <div class="preview-icon" style="color:#c9a96e">✦</div>
+      </div>
+      <div class="card-body">
+        <div>
+          <div class="card-name-ru">Шёлковый путь</div>
+          <div class="card-name-en">Silk Road · Luxury</div>
+        </div>
+        <p class="card-desc">Элегантный тёмно-синий дизайн с золотыми акцентами. Атмосфера роскоши и востока. Параллакс-прокрутка, золотые линии, плавные анимации.</p>
+        <div class="card-swatches">
+          <div class="swatch" style="background:#0a1628"></div>
+          <div class="swatch" style="background:#1a2d4a"></div>
+          <div class="swatch" style="background:#c9a96e"></div>
+          <div class="swatch" style="background:#e8d5b0"></div>
+          <span class="swatch-label">Тёмно-синий · Золото</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="card-open-btn">Открыть <span class="btn-arrow">→</span></span>
+        <span class="card-tag">Люкс</span>
+      </div>
+    </a>
+
+    <!-- VARIANT 2 -->
+    <a href="variant-2.html" class="variant-card v2" data-delay="100">
+      <div class="card-preview">
+        <div class="card-preview-gradient"></div>
+        <div class="card-grid-lines"></div>
+        <div class="card-preview-overlay"></div>
+        <div class="card-preview-label">ВАРИАНТ 02</div>
+        <div class="card-variant-num">02</div>
+        <div class="preview-icon" style="color:#00ffff">⬡</div>
+      </div>
+      <div class="card-body">
+        <div>
+          <div class="card-name-ru">Неон Карго</div>
+          <div class="card-name-en">Neon Cargo · Cyberpunk</div>
+        </div>
+        <p class="card-desc">Тёмный киберпанк с неоновым cyan. Глитч-эффекты, матричный дождь, сканирующие линии. Футуристичный технологичный стиль.</p>
+        <div class="card-swatches">
+          <div class="swatch" style="background:#000000"></div>
+          <div class="swatch" style="background:#050d0d"></div>
+          <div class="swatch" style="background:#00ffff"></div>
+          <div class="swatch" style="background:#ff00ff"></div>
+          <span class="swatch-label">Чёрный · Cyan</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="card-open-btn">Открыть <span class="btn-arrow">→</span></span>
+        <span class="card-tag">Киберпанк</span>
+      </div>
+    </a>
+
+    <!-- VARIANT 3 -->
+    <a href="variant-3.html" class="variant-card v3" data-delay="200">
+      <div class="card-preview">
+        <div class="card-preview-gradient"></div>
+        <div class="card-grid-lines"></div>
+        <div class="card-preview-overlay"></div>
+        <div class="card-preview-label">ВАРИАНТ 03</div>
+        <div class="card-variant-num">03</div>
+        <div class="preview-icon" style="color:#c45c26">◈</div>
+      </div>
+      <div class="card-body">
+        <div>
+          <div class="card-name-ru">Пустыня</div>
+          <div class="card-name-en">Desert · Warm Organic</div>
+        </div>
+        <p class="card-desc">Тёплые песочные тона, терракота, лен. Органичный природный стиль со спокойной атмосферой восточного базара. CSS-волны и плавные переходы.</p>
+        <div class="card-swatches">
+          <div class="swatch" style="background:#f5e6d0"></div>
+          <div class="swatch" style="background:#e8c4a0"></div>
+          <div class="swatch" style="background:#c45c26"></div>
+          <div class="swatch" style="background:#8b2500"></div>
+          <span class="swatch-label">Песок · Терракота</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="card-open-btn">Открыть <span class="btn-arrow">→</span></span>
+        <span class="card-tag">Тёплый</span>
+      </div>
+    </a>
+
+    <!-- VARIANT 4 -->
+    <a href="variant-4.html" class="variant-card v4" data-delay="300">
+      <div class="card-preview">
+        <div class="card-preview-gradient"></div>
+        <div class="card-grid-lines"></div>
+        <div class="card-preview-overlay"></div>
+        <div class="card-preview-label">ВАРИАНТ 04</div>
+        <div class="card-variant-num">04</div>
+        <div class="preview-icon" style="color:#4facde">◇</div>
+      </div>
+      <div class="card-body">
+        <div>
+          <div class="card-name-ru">Кристальный</div>
+          <div class="card-name-en">Crystal · Glassmorphism</div>
+        </div>
+        <p class="card-desc">Белый и голубой, стеклянные карточки с blur-эффектом. Glassmorphism UI, плавающие элементы, чистый минимализм с глубиной.</p>
+        <div class="card-swatches">
+          <div class="swatch" style="background:#e8f4fd"></div>
+          <div class="swatch" style="background:#bde0f7"></div>
+          <div class="swatch" style="background:#4facde"></div>
+          <div class="swatch" style="background:#1a78c2"></div>
+          <span class="swatch-label">Белый · Голубой</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="card-open-btn">Открыть <span class="btn-arrow">→</span></span>
+        <span class="card-tag">Стекло</span>
+      </div>
+    </a>
+
+    <!-- VARIANT 5 -->
+    <a href="variant-5.html" class="variant-card v5" data-delay="400">
+      <div class="card-preview">
+        <div class="card-preview-gradient"></div>
+        <div class="card-grid-lines"></div>
+        <div class="card-preview-overlay"></div>
+        <div class="card-preview-label">ВАРИАНТ 05</div>
+        <div class="card-variant-num">05</div>
+        <div class="preview-icon" style="color:#ff0000">■</div>
+      </div>
+      <div class="card-body">
+        <div>
+          <div class="card-name-ru">Жирный</div>
+          <div class="card-name-en">Bold · Swiss Editorial</div>
+        </div>
+        <p class="card-desc">Максимальный контраст: чёрное и белое с красным. Swiss-дизайн, гигантская типографика, маркиз, скрамблинг цифр, журнальный стиль.</p>
+        <div class="card-swatches">
+          <div class="swatch" style="background:#000000; border-color:#444"></div>
+          <div class="swatch" style="background:#ffffff"></div>
+          <div class="swatch" style="background:#ff0000"></div>
+          <div class="swatch" style="background:#ffdd00"></div>
+          <span class="swatch-label">Чёрный · Красный</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="card-open-btn">Открыть <span class="btn-arrow">→</span></span>
+        <span class="card-tag">Редакторский</span>
+      </div>
+    </a>
+
+    <!-- VARIANT 6 -->
+    <a href="variant-6.html" class="variant-card v6" data-delay="500">
+      <div class="card-preview">
+        <div class="card-preview-gradient"></div>
+        <div class="card-grid-lines"></div>
+        <div class="card-preview-overlay"></div>
+        <div class="card-preview-label">ВАРИАНТ 06</div>
+        <div class="card-variant-num">06</div>
+        <div class="preview-icon" style="color:#ff6b00">⚙</div>
+      </div>
+      <div class="card-body">
+        <div>
+          <div class="card-name-ru">Промышленный</div>
+          <div class="card-name-en">Industrial · Dark Hub</div>
+        </div>
+        <p class="card-desc">Тёмный индустриальный стиль с оранжевыми акцентами. Анимированный грузовик SVG, гейджи, трекинг посылок, сетчатый фон, Roboto Mono.</p>
+        <div class="card-swatches">
+          <div class="swatch" style="background:#0f0f0f; border-color:#333"></div>
+          <div class="swatch" style="background:#1a1a1a; border-color:#333"></div>
+          <div class="swatch" style="background:#ff6b00"></div>
+          <div class="swatch" style="background:#ffcc00"></div>
+          <span class="swatch-label">Тёмный · Оранжевый</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="card-open-btn">Открыть <span class="btn-arrow">→</span></span>
+        <span class="card-tag">Индустриал</span>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- BOTTOM -->
+  <div class="bottom-strip">
+    <span class="bottom-copy">© 2025 CARGO.UZ — Все концепции созданы для демонстрации</span>
+    <a href="tel:+998901234567" class="bottom-contact">+998 90 123 45 67</a>
+  </div>
+</div>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+let mouseX = 0, mouseY = 0;
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+});
+document.querySelectorAll('a').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+});
+
+// CARD 3D TILT
+document.querySelectorAll('.variant-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    const dx = (x - cx) / cx;
+    const dy = (y - cy) / cy;
+    const tiltX = dy * -6;
+    const tiltY = dx * 6;
+    card.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) translateZ(8px)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
+  });
+});
+
+// STAGGERED CARD FADE IN
+const cards = document.querySelectorAll('.variant-card');
+cards.forEach((card, i) => {
+  setTimeout(() => {
+    card.style.animationDelay = (parseInt(card.dataset.delay) || 0) + 'ms';
+    card.classList.add('fade-in');
+  }, 200 + i * 120);
+});
+
+// PARTICLES
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.r = Math.random() * 1.5 + 0.3;
+    this.vx = (Math.random() - 0.5) * 0.3;
+    this.vy = (Math.random() - 0.5) * 0.3;
+    this.alpha = Math.random() * 0.5 + 0.1;
+    this.color = Math.random() > 0.7 ? `rgba(255,255,255,${this.alpha})` : `rgba(120,120,120,${this.alpha * 0.5})`;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = this.color;
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+// Draw connections
+function drawConnections() {
+  const mx = mouseX, my = mouseY;
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    const dx = mx - p.x, dy = my - p.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < 120) {
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(mx, my);
+      ctx.strokeStyle = `rgba(255,255,255,${0.05 * (1 - dist/120)})`;
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+    for (let j = i+1; j < particles.length; j++) {
+      const q = particles[j];
+      const dx2 = q.x - p.x, dy2 = q.y - p.y;
+      const d2 = Math.sqrt(dx2*dx2 + dy2*dy2);
+      if (d2 < 80) {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+        ctx.strokeStyle = `rgba(255,255,255,${0.03 * (1 - d2/80)})`;
+        ctx.lineWidth = 0.3;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawConnections();
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+</script>
+</body>
+</html>
