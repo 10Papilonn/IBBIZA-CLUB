@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARGO.UZ — Жирный</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --red: #ff0000;
+  --yellow: #ffdd00;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--white);
+  color: var(--black);
+  font-family: 'Space Grotesk', sans-serif;
+  cursor: none;
+  overflow-x: hidden;
+}
+
+/* CUSTOM CURSOR */
+#cursor {
+  position: fixed;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--black);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease, width 0.3s, height 0.3s, background 0.3s, border-color 0.3s;
+  mix-blend-mode: difference;
+  background: var(--white);
+}
+#cursor.hovering {
+  width: 70px;
+  height: 70px;
+  background: var(--red);
+  border-color: var(--red);
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: var(--white);
+  border-bottom: 2px solid var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  height: 64px;
+}
+.nav-logo {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 0.05em;
+  color: var(--black);
+  text-decoration: none;
+}
+.nav-logo span { color: var(--red); }
+.nav-links {
+  display: flex;
+  gap: 40px;
+  list-style: none;
+}
+.nav-links a {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--black);
+  text-decoration: none;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--red);
+  transition: width 0.3s ease;
+}
+.nav-links a:hover::after { width: 100%; }
+
+/* MARQUEE */
+.marquee-wrap {
+  overflow: hidden;
+  background: var(--black);
+  border-top: 2px solid var(--black);
+  border-bottom: 2px solid var(--black);
+  padding: 12px 0;
+  white-space: nowrap;
+}
+.marquee-track {
+  display: inline-block;
+  animation: marqueeScroll 18s linear infinite;
+}
+.marquee-track span {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white);
+  padding: 0 40px;
+}
+.marquee-track span.accent { color: var(--red); }
+.marquee-track span.yellow { color: var(--yellow); }
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* HERO */
+#hero {
+  min-height: 100vh;
+  padding-top: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--white);
+  overflow: hidden;
+  position: relative;
+}
+.hero-inner {
+  padding: 60px 40px 0;
+}
+.hero-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 20vw;
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.hero-title .word-cargo {
+  display: inline-block;
+  transform: translateX(-100vw);
+  animation: slideInLeft 0.9s cubic-bezier(0.16,1,0.3,1) 0.2s forwards;
+}
+.hero-title .word-uz {
+  display: inline-block;
+  color: var(--red);
+  transform: translateX(100vw);
+  animation: slideInRight 0.9s cubic-bezier(0.16,1,0.3,1) 0.2s forwards;
+}
+@keyframes slideInLeft {
+  to { transform: translateX(0); }
+}
+@keyframes slideInRight {
+  to { transform: translateX(0); }
+}
+.hero-tagline {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(1rem, 2.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-top: 30px;
+  padding: 0 40px;
+  overflow: hidden;
+}
+.hero-tagline .tag-left {
+  display: inline-block;
+  transform: translateX(-100vw);
+  animation: slideInLeft 0.9s cubic-bezier(0.16,1,0.3,1) 0.5s forwards;
+}
+.hero-tagline .tag-right {
+  display: inline-block;
+  color: var(--red);
+  transform: translateX(100vw);
+  animation: slideInRight 0.9s cubic-bezier(0.16,1,0.3,1) 0.5s forwards;
+}
+.hero-sub {
+  padding: 30px 40px 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #666;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 1s forwards;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-cta {
+  margin: 30px 40px 0;
+  display: inline-block;
+  background: var(--black);
+  color: var(--white);
+  font-family: 'Anton', sans-serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+  padding: 18px 50px;
+  text-decoration: none;
+  border: 2px solid var(--black);
+  transition: background 0.25s, color 0.25s;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 1.2s forwards;
+  cursor: none;
+}
+.hero-cta:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--white);
+}
+.hero-marquee-section {
+  margin-top: 60px;
+}
+
+/* SECTION SHARED */
+section { overflow: hidden; }
+.section-inner { max-width: 1400px; margin: 0 auto; padding: 0 40px; }
+
+/* WIPE REVEAL */
+.wipe-reveal {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+.wipe-reveal.visible { clip-path: inset(0 0% 0 0); }
+
+/* SERVICES */
+#services {
+  background: var(--white);
+  padding: 120px 0;
+}
+.services-header {
+  display: flex;
+  align-items: baseline;
+  gap: 40px;
+  margin-bottom: 0;
+  padding-bottom: 30px;
+  border-bottom: 2px solid var(--black);
+}
+.services-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.services-title {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+}
+.service-item {
+  border-bottom: 2px solid var(--black);
+  overflow: hidden;
+  cursor: none;
+}
+.service-item-header {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 28px 0;
+  transition: padding 0.4s ease;
+}
+.service-num {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  color: #999;
+  min-width: 40px;
+}
+.service-name {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.5rem, 4vw, 3.5rem);
+  letter-spacing: -0.01em;
+  flex: 1;
+  transition: color 0.3s;
+}
+.service-arrow {
+  font-size: 2rem;
+  transition: transform 0.4s ease;
+}
+.service-details {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s ease;
+  padding: 0 80px;
+}
+.service-details-inner {
+  padding-bottom: 30px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 30px;
+}
+.service-detail-item {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #444;
+  line-height: 1.5;
+}
+.service-detail-item strong {
+  display: block;
+  font-family: 'Anton', sans-serif;
+  font-size: 1.2rem;
+  color: var(--black);
+  margin-bottom: 4px;
+}
+.service-item:hover .service-name { color: var(--red); }
+.service-item:hover .service-arrow { transform: rotate(45deg); }
+.service-item.open .service-details { max-height: 200px; }
+.service-item.open .service-item-header { padding-top: 32px; }
+
+/* INVERT SECTION */
+.invert-section {
+  background: var(--black);
+  color: var(--white);
+}
+.invert-section .service-item { border-bottom-color: #333; }
+.invert-section .service-num { color: #555; }
+.invert-section .service-arrow { color: var(--white); }
+.invert-section .service-item:hover .service-name { color: var(--yellow); }
+
+/* STATS */
+#stats {
+  background: var(--black);
+  color: var(--white);
+  padding: 100px 0;
+  border-top: 2px solid #222;
+  border-bottom: 2px solid #222;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+.stat-item {
+  padding: 40px;
+  border-right: 1px solid #222;
+  position: relative;
+}
+.stat-item:last-child { border-right: none; }
+.stat-number {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(4rem, 8vw, 9rem);
+  line-height: 1;
+  color: var(--white);
+  display: block;
+}
+.stat-number .stat-suffix { color: var(--red); }
+.stat-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #666;
+  margin-top: 12px;
+  display: block;
+}
+.stat-line {
+  position: absolute;
+  bottom: 0;
+  left: 40px;
+  height: 3px;
+  background: var(--red);
+  width: 0;
+  transition: width 1.2s ease;
+}
+.stat-item.visible .stat-line { width: calc(100% - 80px); }
+
+/* PROCESS */
+#process {
+  background: var(--white);
+  padding: 120px 0;
+}
+.process-header {
+  margin-bottom: 60px;
+}
+.process-headline {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3rem, 7vw, 7rem);
+  line-height: 0.9;
+  margin-bottom: 20px;
+}
+.process-headline em {
+  color: var(--red);
+  font-style: normal;
+}
+.process-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+.process-step {
+  padding: 40px 30px;
+  border-right: 2px solid var(--black);
+  position: relative;
+}
+.process-step:last-child { border-right: none; }
+.step-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 4px;
+  background: var(--black);
+  width: 0;
+  transition: width 1s ease;
+}
+.process-step.visible .step-line { width: 100%; }
+.step-num {
+  font-family: 'Anton', sans-serif;
+  font-size: 5rem;
+  color: #eee;
+  line-height: 1;
+  margin-bottom: 20px;
+}
+.step-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.5rem;
+  margin-bottom: 12px;
+}
+.step-desc {
+  font-size: 0.9rem;
+  color: #555;
+  line-height: 1.6;
+}
+
+/* ROUTES */
+#routes {
+  background: var(--black);
+  color: var(--white);
+  padding: 120px 0;
+}
+.routes-header {
+  margin-bottom: 60px;
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+}
+.routes-title {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3rem, 7vw, 7rem);
+  line-height: 0.9;
+  flex: 1;
+}
+.routes-title span { color: var(--yellow); }
+.routes-sub {
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #555;
+  max-width: 200px;
+}
+.routes-ascii {
+  font-family: 'Space Grotesk', monospace;
+  font-size: clamp(0.6rem, 1.2vw, 1rem);
+  line-height: 1.6;
+  color: #333;
+  white-space: pre;
+  overflow-x: auto;
+  padding: 40px;
+  background: #0a0a0a;
+  border: 1px solid #222;
+  position: relative;
+}
+.route-highlight { color: var(--yellow); }
+.route-red { color: var(--red); }
+.route-white { color: var(--white); }
+.route-nodes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  margin-top: 60px;
+}
+.route-node {
+  padding: 30px 20px;
+  border-right: 1px solid #222;
+  text-align: center;
+}
+.route-node:last-child { border-right: none; }
+.node-country {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.8rem;
+  color: var(--white);
+}
+.node-flag { font-size: 2rem; display: block; margin-bottom: 8px; }
+.node-time {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-top: 6px;
+}
+
+/* TESTIMONIALS */
+#testimonials {
+  background: var(--white);
+  padding: 120px 0;
+}
+.testi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+.testi-item {
+  padding: 60px 40px;
+  border-bottom: 2px solid var(--black);
+  border-right: 2px solid var(--black);
+  position: relative;
+  transition: background 0.3s, color 0.3s;
+  cursor: none;
+}
+.testi-item:nth-child(even) { border-right: none; }
+.testi-item:hover {
+  background: var(--black);
+  color: var(--white);
+}
+.testi-item:hover .testi-company { color: var(--red); }
+.testi-quote {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  line-height: 1.1;
+  margin-bottom: 30px;
+  position: relative;
+}
+.testi-quote::before {
+  content: '"';
+  font-size: 6rem;
+  line-height: 0;
+  position: absolute;
+  top: 30px;
+  left: -10px;
+  opacity: 0.1;
+}
+.testi-author {
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.testi-company {
+  font-size: 0.8rem;
+  color: #999;
+  letter-spacing: 0.05em;
+  margin-top: 4px;
+  transition: color 0.3s;
+}
+
+/* CTA */
+#cta {
+  background: var(--black);
+  color: var(--white);
+  padding: 120px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+#cta::before {
+  content: 'CARGO';
+  font-family: 'Anton', sans-serif;
+  font-size: 40vw;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: rgba(255,255,255,0.02);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cta-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #555;
+  margin-bottom: 20px;
+}
+.cta-title {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3rem, 8vw, 8rem);
+  line-height: 0.9;
+  margin-bottom: 40px;
+}
+.cta-title span { color: var(--red); }
+.cta-desc {
+  font-size: 1.1rem;
+  color: #888;
+  max-width: 500px;
+  margin: 0 auto 50px;
+  line-height: 1.6;
+}
+.cta-btn {
+  display: inline-block;
+  background: var(--red);
+  color: var(--white);
+  font-family: 'Anton', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.1em;
+  padding: 22px 70px;
+  text-decoration: none;
+  border: 2px solid var(--red);
+  transition: background 0.25s, color 0.25s;
+  cursor: none;
+}
+.cta-btn:hover {
+  background: transparent;
+  color: var(--red);
+}
+.cta-phone {
+  display: block;
+  margin-top: 30px;
+  font-family: 'Anton', sans-serif;
+  font-size: 2rem;
+  color: var(--yellow);
+  letter-spacing: 0.05em;
+}
+
+/* FOOTER */
+footer {
+  background: var(--black);
+  color: var(--white);
+  border-top: 2px solid #222;
+  padding: 60px 40px 30px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 60px;
+  margin-bottom: 60px;
+}
+.footer-logo {
+  font-family: 'Anton', sans-serif;
+  font-size: 3rem;
+  margin-bottom: 16px;
+}
+.footer-logo span { color: var(--red); }
+.footer-desc {
+  font-size: 0.9rem;
+  color: #555;
+  line-height: 1.6;
+}
+.footer-col-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  margin-bottom: 20px;
+  color: var(--white);
+}
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 10px; }
+.footer-col ul li a {
+  font-size: 0.85rem;
+  color: #555;
+  text-decoration: none;
+  letter-spacing: 0.03em;
+  transition: color 0.2s;
+}
+.footer-col ul li a:hover { color: var(--red); }
+.footer-bottom {
+  border-top: 1px solid #222;
+  padding-top: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-copy {
+  font-size: 0.8rem;
+  color: #444;
+  letter-spacing: 0.05em;
+}
+
+/* SECTION BG INVERSION */
+.bg-yellow {
+  background: var(--yellow);
+  color: var(--black);
+}
+
+/* SCROLL ANIMATIONS */
+.draw-line {
+  position: relative;
+  overflow: hidden;
+}
+.draw-line::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 0;
+  background: currentColor;
+  transition: width 1s ease;
+}
+.draw-line.visible::before { width: 100%; }
+
+@media (max-width: 900px) {
+  .stats-grid, .process-steps { grid-template-columns: 1fr 1fr; }
+  .testi-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .route-nodes { grid-template-columns: 1fr 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .stats-grid, .process-steps, .route-nodes { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+  nav { padding: 0 20px; }
+  .section-inner { padding: 0 20px; }
+  .hero-inner { padding: 40px 20px 0; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">CARGO<span>.UZ</span></a>
+  <ul class="nav-links">
+    <li><a href="#services">Услуги</a></li>
+    <li><a href="#stats">О нас</a></li>
+    <li><a href="#routes">Маршруты</a></li>
+    <li><a href="#cta">Контакты</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <h1 class="hero-title">
+      <span class="word-cargo">CARGO</span><span class="word-uz">.UZ</span>
+    </h1>
+  </div>
+  <p class="hero-tagline">
+    <span class="tag-left">ДОСТАВЛЯЕМ МЕЧТЫ.&nbsp;</span><span class="tag-right">ПРИНИМАЕМ РЕАЛЬНОСТЬ.</span>
+  </p>
+  <p class="hero-sub">Китай · ОАЭ · Турция · Россия · Европа → Узбекистан</p>
+  <a href="#cta" class="hero-cta">ПОЛУЧИТЬ РАСЧЁТ →</a>
+  <div class="hero-marquee-section">
+    <div class="marquee-wrap">
+      <div class="marquee-track">
+        <span>CARGO.UZ</span>
+        <span class="accent">★ ДОСТАВКА ИЗ КИТАЯ</span>
+        <span>★ ДОСТАВКА ИЗ ОАЭ</span>
+        <span class="yellow">★ ДОСТАВКА ИЗ ТУРЦИИ</span>
+        <span>★ ДОСТАВКА ИЗ ЕВРОПЫ</span>
+        <span class="accent">★ ДОСТАВКА ИЗ РОССИИ</span>
+        <span>★ 500+ КЛИЕНТОВ</span>
+        <span class="yellow">★ 50 000+ ПОСЫЛОК</span>
+        <span>★ 5 ЛЕТ ОПЫТА</span>
+        <span class="accent">CARGO.UZ</span>
+        <span>★ ДОСТАВКА ИЗ КИТАЯ</span>
+        <span>★ ДОСТАВКА ИЗ ОАЭ</span>
+        <span class="yellow">★ ДОСТАВКА ИЗ ТУРЦИИ</span>
+        <span>★ ДОСТАВКА ИЗ ЕВРОПЫ</span>
+        <span class="accent">★ ДОСТАВКА ИЗ РОССИИ</span>
+        <span>★ 500+ КЛИЕНТОВ</span>
+        <span class="yellow">★ 50 000+ ПОСЫЛОК</span>
+        <span>★ 5 ЛЕТ ОПЫТА</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-inner">
+    <div class="services-header">
+      <span class="services-label">Наши услуги</span>
+      <h2 class="services-title wipe-reveal">ЧТО МЫ ДЕЛАЕМ</h2>
+    </div>
+    <div class="service-item" data-index="0">
+      <div class="service-item-header">
+        <span class="service-num">01</span>
+        <span class="service-name">Доставка из Китая</span>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-details">
+        <div class="service-details-inner">
+          <div class="service-detail-item"><strong>7–14 дней</strong>Авиаперевозки до Ташкента</div>
+          <div class="service-detail-item"><strong>18–25 дней</strong>Морские и ж/д маршруты</div>
+          <div class="service-detail-item"><strong>От $3/кг</strong>Конкурентные тарифы</div>
+        </div>
+      </div>
+    </div>
+    <div class="service-item" data-index="1">
+      <div class="service-item-header">
+        <span class="service-num">02</span>
+        <span class="service-name">Доставка из ОАЭ</span>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-details">
+        <div class="service-details-inner">
+          <div class="service-detail-item"><strong>3–5 дней</strong>Экспресс-авиа Дубай–Ташкент</div>
+          <div class="service-detail-item"><strong>Дубай, Шарджа</strong>Все эмираты охвачены</div>
+          <div class="service-detail-item"><strong>От $5/кг</strong>Включая таможенное оформление</div>
+        </div>
+      </div>
+    </div>
+    <div class="service-item" data-index="2">
+      <div class="service-item-header">
+        <span class="service-num">03</span>
+        <span class="service-name">Доставка из Турции</span>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-details">
+        <div class="service-details-inner">
+          <div class="service-detail-item"><strong>5–10 дней</strong>Из Стамбула и Анкары</div>
+          <div class="service-detail-item"><strong>Консолидация</strong>Сборные грузы</div>
+          <div class="service-detail-item"><strong>От $4/кг</strong>Лучшие цены сезона</div>
+        </div>
+      </div>
+    </div>
+    <div class="service-item" data-index="3">
+      <div class="service-item-header">
+        <span class="service-num">04</span>
+        <span class="service-name">Доставка из России</span>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-details">
+        <div class="service-details-inner">
+          <div class="service-detail-item"><strong>5–8 дней</strong>Москва, СПб, регионы</div>
+          <div class="service-detail-item"><strong>Авто+ж/д</strong>Наземные маршруты</div>
+          <div class="service-detail-item"><strong>От $2/кг</strong>Экономичный тариф</div>
+        </div>
+      </div>
+    </div>
+    <div class="service-item" data-index="4">
+      <div class="service-item-header">
+        <span class="service-num">05</span>
+        <span class="service-name">Доставка из Европы</span>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-details">
+        <div class="service-details-inner">
+          <div class="service-detail-item"><strong>10–18 дней</strong>Из любой точки ЕС</div>
+          <div class="service-detail-item"><strong>Германия, Польша</strong>И 20+ стран</div>
+          <div class="service-detail-item"><strong>От $6/кг</strong>С полной документацией</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="section-inner">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-number" data-target="500">0<span class="stat-suffix">+</span></span>
+        <span class="stat-label">Довольных клиентов</span>
+        <div class="stat-line"></div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" data-target="50000" data-format="50K">0<span class="stat-suffix">+</span></span>
+        <span class="stat-label">Посылок доставлено</span>
+        <div class="stat-line"></div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" data-target="5">0<span class="stat-suffix"></span></span>
+        <span class="stat-label">Лет на рынке</span>
+        <div class="stat-line"></div>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" data-target="3">0<span class="stat-suffix"></span></span>
+        <span class="stat-label">Дня минимальный срок</span>
+        <div class="stat-line"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-inner">
+    <div class="process-header">
+      <h2 class="process-headline wipe-reveal">КАК МЫ<br><em>РАБОТАЕМ</em></h2>
+      <p style="color:#666;font-size:.9rem;letter-spacing:.08em;text-transform:uppercase;margin-top:16px;">Четыре простых шага до вашей посылки</p>
+    </div>
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="step-line"></div>
+        <div class="step-num">01</div>
+        <div class="step-title">ЗАЯВКА</div>
+        <p class="step-desc">Оставьте заявку онлайн или позвоните нам. Укажите страну отправки и параметры груза.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-line"></div>
+        <div class="step-num">02</div>
+        <div class="step-title">РАСЧЁТ</div>
+        <p class="step-desc">В течение 30 минут вы получите точный расчёт стоимости и сроков доставки.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-line"></div>
+        <div class="step-num">03</div>
+        <div class="step-title">ОТПРАВКА</div>
+        <p class="step-desc">Наши партнёры заберут груз у поставщика. Вы получаете трек-номер для отслеживания.</p>
+      </div>
+      <div class="process-step">
+        <div class="step-line"></div>
+        <div class="step-num">04</div>
+        <div class="step-title">ПОЛУЧЕНИЕ</div>
+        <p class="step-desc">Курьер доставит посылку прямо к вашей двери в Ташкенте или любом городе Узбекистана.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROUTES -->
+<section id="routes">
+  <div class="section-inner">
+    <div class="routes-header">
+      <h2 class="routes-title wipe-reveal">НАШИ<br><span>МАРШРУТЫ</span></h2>
+      <p class="routes-sub">Охватываем весь мир. Доставляем в Узбекистан.</p>
+    </div>
+    <pre class="routes-ascii"><span class="route-white">  ЕВРОПА              РОССИЯ              КИТАЙ</span>
+<span class="route-white">    ●━━━━━━━━━━━━━━━━━━━●━━━━━━━━━━━━━━━━━━●</span>
+<span class="route-white">    │                  │                  │</span>
+<span class="route-white">    │     ТУРЦИЯ       │                  │</span>
+<span class="route-white">    └────────●─────────┘                  │</span>
+<span class="route-white">             │                            │</span>
+<span class="route-white">             │           ОАЭ              │</span>
+<span class="route-white">             │            ●               │</span>
+<span class="route-white">             │            │               │</span>
+<span class="route-highlight">             └────────────┴───────────────┘</span>
+<span class="route-highlight">                          │</span>
+<span class="route-highlight">                          ▼</span>
+<span class="route-red">                   ★  УЗБЕКИСТАН  ★</span>
+<span class="route-red">                    CARGO.UZ ДОСТАВИТ</span></pre>
+    <div class="route-nodes">
+      <div class="route-node">
+        <span class="node-flag">🇨🇳</span>
+        <div class="node-country">КИТАЙ</div>
+        <div class="node-time">7–25 дней</div>
+      </div>
+      <div class="route-node">
+        <span class="node-flag">🇦🇪</span>
+        <div class="node-country">ОАЭ</div>
+        <div class="node-time">3–5 дней</div>
+      </div>
+      <div class="route-node">
+        <span class="node-flag">🇹🇷</span>
+        <div class="node-country">ТУРЦИЯ</div>
+        <div class="node-time">5–10 дней</div>
+      </div>
+      <div class="route-node">
+        <span class="node-flag">🇷🇺</span>
+        <div class="node-country">РОССИЯ</div>
+        <div class="node-time">5–8 дней</div>
+      </div>
+      <div class="route-node">
+        <span class="node-flag">🇪🇺</span>
+        <div class="node-country">ЕВРОПА</div>
+        <div class="node-time">10–18 дней</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-inner">
+    <div style="padding:80px 0 40px;display:flex;align-items:baseline;gap:40px;border-bottom:2px solid #000">
+      <span class="services-label">Отзывы</span>
+      <h2 class="services-title wipe-reveal">ЧТО ГОВОРЯТ КЛИЕНТЫ</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-item">
+        <div class="testi-quote">«CARGO.UZ — это скорость и надёжность. Мой заказ из Китая пришёл за 9 дней!»</div>
+        <div class="testi-author">АЗИЗ КАРИМОВ</div>
+        <div class="testi-company">Предприниматель, Ташкент</div>
+      </div>
+      <div class="testi-item">
+        <div class="testi-quote">«Работаем с ними уже 3 года. Никогда не подводили по срокам и сохранности груза.»</div>
+        <div class="testi-author">МАЛИКА УСМАНОВА</div>
+        <div class="testi-company">Владелец магазина, Самарканд</div>
+      </div>
+      <div class="testi-item">
+        <div class="testi-quote">«Лучшие тарифы из ОАЭ которые я нашёл. Менеджеры всегда на связи 24/7.»</div>
+        <div class="testi-author">ШЕРЗОД ТОШМАТОВ</div>
+        <div class="testi-company">Оптовик, Фергана</div>
+      </div>
+      <div class="testi-item">
+        <div class="testi-quote">«Доставили крупный груз из Турции. Всё чётко: документы, таможня, доставка. Рекомендую.»</div>
+        <div class="testi-author">НОДИРА ХАШИМОВА</div>
+        <div class="testi-company">Импортёр, Бухара</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-label">Начните прямо сейчас</div>
+  <h2 class="cta-title wipe-reveal">ОТПРАВЬТЕ<br><span>ЗАПРОС</span></h2>
+  <p class="cta-desc">Получите бесплатный расчёт стоимости доставки в течение 30 минут. Без скрытых платежей.</p>
+  <a href="tel:+998901234567" class="cta-btn">СВЯЗАТЬСЯ С НАМИ</a>
+  <span class="cta-phone">+998 90 123 45 67</span>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">CARGO<span>.UZ</span></div>
+      <p class="footer-desc">Надёжная доставка грузов из Китая, ОАЭ, Турции, России и Европы в Узбекистан. Работаем с 2020 года.</p>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">УСЛУГИ</div>
+      <ul>
+        <li><a href="#">Из Китая</a></li>
+        <li><a href="#">Из ОАЭ</a></li>
+        <li><a href="#">Из Турции</a></li>
+        <li><a href="#">Из России</a></li>
+        <li><a href="#">Из Европы</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">КОМПАНИЯ</div>
+      <ul>
+        <li><a href="#">О нас</a></li>
+        <li><a href="#">Как мы работаем</a></li>
+        <li><a href="#">Отзывы</a></li>
+        <li><a href="#">Партнёры</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">КОНТАКТЫ</div>
+      <ul>
+        <li><a href="tel:+998901234567">+998 90 123 45 67</a></li>
+        <li><a href="mailto:info@cargo.uz">info@cargo.uz</a></li>
+        <li><a href="#">Ташкент, Узбекистан</a></li>
+        <li><a href="#">Telegram</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 CARGO.UZ — Все права защищены</span>
+    <span class="footer-copy" style="color:#222;">ЖИРНЫЙ / BOLD EDITORIAL</span>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('a, button, .service-item').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+});
+
+// SCRAMBLE NUMBERS
+function scrambleNumber(el, target, display) {
+  let frame = 0;
+  const chars = '0123456789';
+  const totalFrames = 40;
+  const suffix = el.querySelector('.stat-suffix') ? el.querySelector('.stat-suffix').outerHTML : '';
+  const interval = setInterval(() => {
+    frame++;
+    if (frame >= totalFrames) {
+      el.innerHTML = (display || target) + suffix;
+      clearInterval(interval);
+      return;
+    }
+    const prog = frame / totalFrames;
+    const current = Math.floor(prog * (typeof target === 'number' ? target : 50000));
+    const jitter = Array.from({length: 3}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+    if (display) {
+      el.innerHTML = jitter[0] + display.slice(1) + suffix;
+    } else {
+      el.innerHTML = Math.floor(Math.random() * 999) + suffix;
+    }
+  }, 40);
+}
+
+// SERVICE ACCORDION
+document.querySelectorAll('.service-item').forEach(item => {
+  item.querySelector('.service-item-header').addEventListener('click', () => {
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.service-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  });
+});
+
+// SCROLL OBSERVER
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // Scramble stats
+      if (entry.target.classList.contains('stat-item')) {
+        const numEl = entry.target.querySelector('.stat-number');
+        const display = numEl.dataset.format;
+        const target = parseInt(numEl.dataset.target);
+        scrambleNumber(numEl, target, display);
+      }
+      // Draw step lines
+      if (entry.target.classList.contains('process-step')) {
+        const line = entry.target.querySelector('.step-line');
+        if (line) line.style.width = '100%';
+      }
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.wipe-reveal, .stat-item, .process-step').forEach(el => {
+  observer.observe(el);
+});
+
+// NAV scroll effect
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  if (window.scrollY > 50) {
+    nav.style.background = '#000';
+    nav.style.color = '#fff';
+    nav.querySelectorAll('.nav-links a').forEach(a => a.style.color = '#fff');
+  } else {
+    nav.style.background = '#fff';
+    nav.style.color = '#000';
+    nav.querySelectorAll('.nav-links a').forEach(a => a.style.color = '#000');
+  }
+});
+</script>
+</body>
+</html>

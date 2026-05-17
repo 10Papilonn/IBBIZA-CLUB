@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARGO.UZ // СИСТЕМА 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #000000;
+  --cyan: #00ffff;
+  --magenta: #ff00ff;
+  --green: #39ff14;
+  --white: #ffffff;
+  --dark-bg: #030303;
+  --panel: rgba(0,255,255,0.03);
+  --cyan-dim: rgba(0,255,255,0.5);
+  --mag-dim: rgba(255,0,255,0.5);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Space Mono', monospace;
+  background: var(--black);
+  color: var(--white);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ======================== CUSTOM CURSOR ======================== */
+#cursor {
+  position: fixed;
+  width: 20px; height: 20px;
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%, -50%);
+  transition: border-color 0.2s, transform 0.1s;
+  mix-blend-mode: exclusion;
+}
+
+#cursor-dot {
+  position: fixed;
+  width: 4px; height: 4px;
+  background: var(--cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%, -50%);
+}
+
+/* ======================== SCANLINE OVERLAY ======================== */
+.scanlines {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9000;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,255,255,0.015) 2px,
+    rgba(0,255,255,0.015) 4px
+  );
+  animation: scanMove 8s linear infinite;
+}
+
+@keyframes scanMove {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 100px; }
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9001;
+  background: radial-gradient(ellipse at center,
+    transparent 50%,
+    rgba(0,0,0,0.7) 100%
+  );
+}
+
+/* ======================== CANVAS ======================== */
+#bg-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ======================== MATRIX RAIN ======================== */
+#matrix-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.06;
+}
+
+/* ======================== NAV ======================== */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 4%;
+  background: rgba(0,0,0,0.9);
+  border-bottom: 1px solid rgba(0,255,255,0.15);
+  backdrop-filter: blur(10px);
+}
+
+nav::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 1px;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--cyan));
+  animation: navLine 3s ease-in-out infinite;
+}
+
+@keyframes navLine {
+  0% { width: 0; left: 0; }
+  50% { width: 100%; left: 0; }
+  100% { width: 0; left: 100%; }
+}
+
+.nav-logo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--cyan);
+  text-decoration: none;
+  letter-spacing: 3px;
+  text-shadow: 0 0 10px var(--cyan), 0 0 20px rgba(0,255,255,0.4);
+  animation: logoPulse 4s ease-in-out infinite;
+}
+
+@keyframes logoPulse {
+  0%, 100% { text-shadow: 0 0 10px var(--cyan), 0 0 20px rgba(0,255,255,0.4); }
+  50% { text-shadow: 0 0 20px var(--cyan), 0 0 40px rgba(0,255,255,0.6), 0 0 60px rgba(0,255,255,0.2); }
+}
+
+.nav-logo .slash { color: var(--magenta); font-weight: 400; }
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+}
+
+.nav-links a {
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  transition: color 0.3s;
+  position: relative;
+  padding-bottom: 4px;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 1px;
+  background: var(--cyan);
+  box-shadow: 0 0 5px var(--cyan);
+  transition: width 0.3s ease;
+}
+
+.nav-links a:hover { color: var(--cyan); }
+.nav-links a:hover::after { width: 100%; }
+
+.nav-cta {
+  background: transparent;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  padding: 0.5rem 1.2rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 0 10px rgba(0,255,255,0.2), inset 0 0 10px rgba(0,255,255,0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-cta:hover {
+  background: var(--cyan);
+  color: var(--black);
+  box-shadow: 0 0 20px rgba(0,255,255,0.5), 0 0 40px rgba(0,255,255,0.2);
+}
+
+/* ======================== HERO ======================== */
+#hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  z-index: 10;
+  overflow: hidden;
+  padding-top: 80px;
+}
+
+.hero-content {
+  padding: 0 4%;
+  max-width: 900px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-system-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 2rem;
+  color: var(--green);
+  font-size: 0.72rem;
+  letter-spacing: 4px;
+}
+
+.hero-system-tag::before {
+  content: '';
+  display: inline-block;
+  width: 8px; height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--green);
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.hero-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2.2rem, 6vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--white);
+  margin-bottom: 0.3rem;
+  position: relative;
+}
+
+.glitch-text {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glitch-text::before {
+  color: var(--cyan);
+  animation: glitch1 3s infinite;
+  clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+  transform: translate(-3px, 0);
+}
+
+.glitch-text::after {
+  color: var(--magenta);
+  animation: glitch2 3s infinite;
+  clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+  transform: translate(3px, 0);
+}
+
+@keyframes glitch1 {
+  0%, 87%, 89%, 91%, 100% { transform: translate(-3px, 0) skew(0deg); clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%); }
+  88% { transform: translate(-8px, -2px) skew(2deg); clip-path: polygon(0 5%, 100% 5%, 100% 40%, 0 40%); }
+  90% { transform: translate(5px, 1px) skew(-1deg); clip-path: polygon(0 0, 100% 0, 100% 30%, 0 30%); }
+}
+
+@keyframes glitch2 {
+  0%, 87%, 89%, 91%, 100% { transform: translate(3px, 0) skew(0deg); clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%); }
+  88% { transform: translate(8px, 2px) skew(-2deg); clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%); }
+  90% { transform: translate(-5px, -1px) skew(1deg); clip-path: polygon(0 70%, 100% 70%, 100% 100%, 0 100%); }
+}
+
+.hero-subtitle-line {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1rem, 2.5vw, 1.8rem);
+  color: var(--cyan);
+  letter-spacing: 6px;
+  margin-bottom: 2rem;
+  text-shadow: 0 0 15px rgba(0,255,255,0.5);
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid var(--cyan);
+  animation: typeIn 2.5s steps(30) 0.5s forwards, cursorBlink 0.7s step-end 0.5s infinite;
+  width: 0;
+}
+
+@keyframes typeIn {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes cursorBlink {
+  0%, 100% { border-right-color: var(--cyan); }
+  50% { border-right-color: transparent; }
+}
+
+.hero-desc {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.5);
+  line-height: 2;
+  margin-bottom: 3rem;
+  max-width: 600px;
+  border-left: 2px solid var(--magenta);
+  padding-left: 1rem;
+}
+
+.hero-desc .highlight { color: var(--cyan); }
+
+.hero-cta-group {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-cyber {
+  position: relative;
+  padding: 1rem 2.5rem;
+  background: transparent;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s;
+  overflow: hidden;
+  clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+}
+
+.btn-cyber::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--cyan);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+  z-index: -1;
+}
+
+.btn-cyber:hover {
+  color: var(--black);
+  box-shadow: 0 0 30px rgba(0,255,255,0.4);
+}
+
+.btn-cyber:hover::before { transform: scaleX(1); }
+
+.btn-cyber-mag {
+  border-color: var(--magenta);
+  color: var(--magenta);
+  clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+}
+
+.btn-cyber-mag::before { background: var(--magenta); }
+.btn-cyber-mag:hover { box-shadow: 0 0 30px rgba(255,0,255,0.4); }
+
+/* ======================== HUD ELEMENTS ======================== */
+.hud-line {
+  position: absolute;
+  background: var(--cyan);
+  opacity: 0.15;
+}
+
+.hud-corners::before,
+.hud-corners::after {
+  content: '';
+  position: absolute;
+  width: 20px; height: 20px;
+  border-color: var(--cyan);
+  border-style: solid;
+  opacity: 0.5;
+}
+
+/* ======================== SECTION COMMON ======================== */
+section { position: relative; z-index: 10; }
+
+.section-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 5rem 4%;
+}
+
+.section-header { margin-bottom: 4rem; }
+
+.section-label {
+  color: var(--green);
+  font-size: 0.7rem;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.section-label::before {
+  content: '//';
+  color: var(--magenta);
+  font-weight: 700;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--green), transparent);
+  max-width: 200px;
+  box-shadow: 0 0 5px rgba(57,255,20,0.3);
+}
+
+.section-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.5rem, 3.5vw, 2.8rem);
+  font-weight: 900;
+  color: var(--white);
+  line-height: 1.2;
+}
+
+.neon-line {
+  width: 100px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  margin: 1.2rem 0;
+  box-shadow: 0 0 10px var(--cyan), 0 0 20px rgba(0,255,255,0.3);
+}
+
+/* ======================== SCROLL REVEAL ======================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ======================== SERVICES ======================== */
+#services { border-top: 1px solid rgba(0,255,255,0.1); }
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1.5rem;
+}
+
+.holo-card {
+  position: relative;
+  background: rgba(0,255,255,0.02);
+  border: 1px solid rgba(0,255,255,0.2);
+  padding: 2rem 1.5rem;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.4s ease;
+  perspective: 1000px;
+}
+
+.holo-card-inner {
+  transition: transform 0.6s ease;
+  transform-style: preserve-3d;
+  position: relative;
+}
+
+.holo-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,255,255,0.05), transparent);
+  transition: left 0.6s ease;
+}
+
+.holo-card:hover::before { left: 150%; }
+
+.holo-card:hover {
+  border-color: var(--cyan);
+  box-shadow:
+    0 0 20px rgba(0,255,255,0.15),
+    0 0 40px rgba(0,255,255,0.05),
+    inset 0 0 20px rgba(0,255,255,0.05);
+  transform: translateY(-5px);
+}
+
+.holo-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.holo-card:hover::after { opacity: 1; }
+
+.card-corner {
+  position: absolute;
+  width: 12px; height: 12px;
+  border-color: var(--cyan);
+  border-style: solid;
+  opacity: 0.5;
+  transition: all 0.3s;
+}
+
+.card-corner.tl { top: 6px; left: 6px; border-width: 1px 0 0 1px; }
+.card-corner.br { bottom: 6px; right: 6px; border-width: 0 1px 1px 0; }
+
+.holo-card:hover .card-corner { width: 18px; height: 18px; opacity: 1; }
+
+.card-flag {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(0,255,255,0.3));
+}
+
+.card-number {
+  font-size: 0.65rem;
+  color: var(--cyan);
+  letter-spacing: 3px;
+  margin-bottom: 0.5rem;
+  opacity: 0.6;
+}
+
+.card-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 0.6rem;
+}
+
+.card-desc {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.7;
+  margin-bottom: 1rem;
+}
+
+.card-badge {
+  display: inline-block;
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  padding: 0.25rem 0.7rem;
+  box-shadow: 0 0 8px rgba(57,255,20,0.2);
+}
+
+/* ======================== STATS ======================== */
+#stats {
+  background: linear-gradient(180deg, rgba(0,255,255,0.02) 0%, transparent 100%);
+  border-top: 1px solid rgba(0,255,255,0.08);
+  border-bottom: 1px solid rgba(0,255,255,0.08);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: rgba(0,255,255,0.1);
+}
+
+.stat-item {
+  background: var(--black);
+  padding: 3rem 2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-item::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  transition: width 1s ease;
+  box-shadow: 0 0 10px var(--cyan);
+}
+
+.stat-item.counted::before { width: 100%; }
+
+.stat-label-top {
+  font-size: 0.65rem;
+  letter-spacing: 4px;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.stat-number {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 900;
+  color: var(--cyan);
+  text-shadow: 0 0 20px rgba(0,255,255,0.5), 0 0 40px rgba(0,255,255,0.2);
+  display: block;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-desc {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 1px;
+}
+
+/* ======================== PROCESS - NODE DIAGRAM ======================== */
+#process { border-top: 1px solid rgba(255,0,255,0.1); }
+
+.nodes-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  position: relative;
+}
+
+.node-connector {
+  position: absolute;
+  top: 40px;
+  left: calc(12.5%);
+  right: calc(12.5%);
+  height: 1px;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--cyan));
+  box-shadow: 0 0 8px var(--cyan);
+  z-index: 0;
+  overflow: hidden;
+}
+
+.node-connector::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, white, transparent);
+  animation: connectorFlow 2s linear infinite;
+}
+
+@keyframes connectorFlow {
+  to { left: 200%; }
+}
+
+.node-item {
+  text-align: center;
+  padding: 0 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+.node-circle {
+  width: 80px; height: 80px;
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+  background: var(--black);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--cyan);
+  position: relative;
+  box-shadow: 0 0 15px rgba(0,255,255,0.2), inset 0 0 15px rgba(0,255,255,0.05);
+  transition: all 0.4s;
+}
+
+.node-circle::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--magenta);
+  opacity: 0;
+  animation: nodeRing 3s ease-in-out infinite;
+}
+
+.node-item:nth-child(1) .node-circle::before { animation-delay: 0s; }
+.node-item:nth-child(2) .node-circle::before { animation-delay: 0.75s; }
+.node-item:nth-child(3) .node-circle::before { animation-delay: 1.5s; }
+.node-item:nth-child(4) .node-circle::before { animation-delay: 2.25s; }
+
+@keyframes nodeRing {
+  0%, 100% { opacity: 0; inset: -4px; }
+  50% { opacity: 0.6; inset: -10px; }
+}
+
+.node-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 0.6rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.node-desc {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.35);
+  line-height: 1.8;
+}
+
+/* ======================== TRACKING - TERMINAL ======================== */
+#tracking {
+  background: rgba(0,255,255,0.01);
+  border-top: 1px solid rgba(0,255,255,0.08);
+}
+
+.terminal {
+  background: rgba(0,0,0,0.95);
+  border: 1px solid rgba(0,255,255,0.25);
+  max-width: 800px;
+  margin: 0 auto;
+  box-shadow: 0 0 30px rgba(0,255,255,0.08), 0 0 60px rgba(0,255,255,0.03);
+  position: relative;
+  overflow: hidden;
+}
+
+.terminal::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta), var(--green), var(--cyan));
+  animation: terminalBorder 3s linear infinite;
+  background-size: 200% 100%;
+}
+
+@keyframes terminalBorder {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+}
+
+.terminal-header {
+  background: rgba(0,255,255,0.05);
+  padding: 0.8rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: 1px solid rgba(0,255,255,0.1);
+}
+
+.term-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+
+.term-dot.red { background: #ff5f56; }
+.term-dot.yellow { background: #ffbd2e; }
+.term-dot.green { background: var(--green); box-shadow: 0 0 5px var(--green); }
+
+.terminal-title {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 2px;
+  margin-left: 0.5rem;
+}
+
+.terminal-body {
+  padding: 1.5rem;
+  font-size: 0.8rem;
+  line-height: 2;
+}
+
+.term-line {
+  display: flex;
+  gap: 0.8rem;
+  margin-bottom: 0.3rem;
+}
+
+.term-prompt { color: var(--green); flex-shrink: 0; }
+.term-cmd { color: var(--cyan); }
+.term-comment { color: rgba(255,255,255,0.25); }
+
+.term-input-line {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  border-top: 1px solid rgba(0,255,255,0.1);
+  padding-top: 1rem;
+  margin-top: 0.5rem;
+}
+
+.term-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--cyan);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  letter-spacing: 3px;
+  outline: none;
+  text-transform: uppercase;
+}
+
+.term-input::placeholder { color: rgba(0,255,255,0.2); }
+
+.term-submit {
+  background: transparent;
+  border: 1px solid var(--green);
+  color: var(--green);
+  padding: 0.4rem 1rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 0 8px rgba(57,255,20,0.2);
+}
+
+.term-submit:hover {
+  background: var(--green);
+  color: var(--black);
+  box-shadow: 0 0 20px rgba(57,255,20,0.4);
+}
+
+#term-output {
+  margin-top: 1.5rem;
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.term-result-header {
+  color: var(--magenta);
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  margin-bottom: 1rem;
+  text-shadow: 0 0 10px rgba(255,0,255,0.5);
+}
+
+.term-status-row {
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 0.75rem;
+}
+
+.ts-time { color: rgba(255,255,255,0.25); width: 140px; flex-shrink: 0; }
+.ts-loc { color: var(--cyan); flex: 1; }
+.ts-status { }
+.ts-status.done { color: var(--green); }
+.ts-status.active { color: var(--magenta); animation: blink 1s infinite; }
+.ts-status.wait { color: rgba(255,255,255,0.2); }
+
+/* ======================== PROGRESS BARS ======================== */
+.progress-section {
+  margin-top: 4rem;
+}
+
+.progress-item {
+  margin-bottom: 1.5rem;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 0.5rem;
+  letter-spacing: 2px;
+}
+
+.progress-label span:last-child { color: var(--cyan); }
+
+.progress-bar-wrap {
+  height: 4px;
+  background: rgba(255,255,255,0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  box-shadow: 0 0 10px var(--cyan);
+  transition: width 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+  position: relative;
+}
+
+.progress-bar-fill::after {
+  content: '';
+  position: absolute;
+  right: 0; top: -2px;
+  width: 4px; height: 8px;
+  background: white;
+  box-shadow: 0 0 8px white;
+  transition: opacity 0.3s;
+}
+
+/* ======================== FOOTER ======================== */
+footer {
+  background: var(--black);
+  border-top: 1px solid rgba(0,255,255,0.15);
+  padding: 3rem 4% 2rem;
+  position: relative;
+  z-index: 10;
+}
+
+footer::before {
+  content: 'CARGO.UZ // SYSTEM v2.0 // ТОШКЕНТ-ONLINE // 2024 // CARGO.UZ // SYSTEM v2.0 //';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  padding: 0.3rem 1rem;
+  background: rgba(0,255,255,0.05);
+  font-size: 0.6rem;
+  color: rgba(0,255,255,0.3);
+  letter-spacing: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem;
+  max-width: 1200px;
+  margin: 0 auto 3rem;
+  margin-top: 1rem;
+}
+
+.footer-brand .f-logo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--cyan);
+  text-shadow: 0 0 10px rgba(0,255,255,0.4);
+  letter-spacing: 4px;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.footer-brand p {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.3);
+  line-height: 2;
+  max-width: 280px;
+}
+
+.footer-col h4 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  color: var(--magenta);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 1.2rem;
+  text-shadow: 0 0 8px rgba(255,0,255,0.3);
+}
+
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 0.6rem; }
+.footer-col ul li a {
+  color: rgba(255,255,255,0.3);
+  text-decoration: none;
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.footer-col ul li a:hover { color: var(--cyan); text-shadow: 0 0 8px rgba(0,255,255,0.4); }
+
+.footer-bottom {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(0,255,255,0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.2);
+  letter-spacing: 2px;
+}
+
+/* ======================== NEON GLOW ANIMATION ======================== */
+@keyframes neonPulse {
+  0%, 100% {
+    box-shadow: 0 0 5px var(--cyan), 0 0 10px var(--cyan), 0 0 20px rgba(0,255,255,0.3);
+  }
+  50% {
+    box-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan), 0 0 40px rgba(0,255,255,0.5), 0 0 60px rgba(0,255,255,0.2);
+  }
+}
+
+/* ======================== RESPONSIVE ======================== */
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .nodes-container { grid-template-columns: repeat(2, 1fr); }
+  .node-connector { display: none; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+  .nav-links { display: none; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-grid { grid-template-columns: 1fr; }
+  .hero-subtitle-line { font-size: 0.8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+
+<!-- Scanlines & Vignette -->
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<!-- Particle Network Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Matrix Rain Canvas -->
+<canvas id="matrix-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">CARGO<span class="slash">//</span>UZ</a>
+  <ul class="nav-links">
+    <li><a href="#services">_услуги</a></li>
+    <li><a href="#process">_маршруты</a></li>
+    <li><a href="#stats">_данные</a></li>
+    <li><a href="#tracking">_трекинг</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('tracking').scrollIntoView({behavior:'smooth'})">[ CONNECT ]</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-system-tag">СИСТЕМА АКТИВНА // ВЕРСИЯ 2.0 // УЗБЕКИСТАН</div>
+
+    <h1 class="hero-title">
+      <div class="glitch-text" data-text="CARGO.UZ">CARGO.UZ</div>
+    </h1>
+
+    <div class="hero-subtitle-line">// СИСТЕМА ДОСТАВКИ 2.0</div>
+
+    <p class="hero-desc">
+      <span class="highlight">5 стран</span> · <span class="highlight">Китай · ОАЭ · Турция · Россия · Европа</span><br>
+      Интеллектуальная система международной грузоперевозки.<br>
+      Real-time трекинг · Таможенное оформление · Доставка до двери
+    </p>
+
+    <div class="hero-cta-group">
+      <button class="btn-cyber" onclick="document.getElementById('tracking').scrollIntoView({behavior:'smooth'})">
+        &gt; ОТСЛЕДИТЬ ГРУЗ
+      </button>
+      <button class="btn-cyber btn-cyber-mag" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">
+        &gt; МАРШРУТЫ
+      </button>
+    </div>
+  </div>
+
+  <!-- HUD decorative lines -->
+  <div style="position:absolute;top:20%;right:4%;width:300px;opacity:0.08;z-index:1;font-size:0.6rem;color:var(--cyan);line-height:2;letter-spacing:2px;font-family:'Space Mono'">
+    SYS.STATUS: ONLINE<br>
+    NODES: 5/5 ACTIVE<br>
+    ROUTES: OPTIMIZED<br>
+    CUSTOMS: CLEARED<br>
+    LATENCY: 0.3ms<br>
+    UPTIME: 99.98%
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-container">
+    <div class="section-header reveal">
+      <div class="section-label">МАРШРУТЫ ДОСТАВКИ</div>
+      <h2 class="section-title">АКТИВНЫЕ УЗЛЫ</h2>
+      <div class="neon-line"></div>
+    </div>
+
+    <div class="services-grid">
+      <div class="holo-card reveal" style="transition-delay:0.05s">
+        <div class="card-corner tl"></div>
+        <div class="card-corner br"></div>
+        <span class="card-flag">🇨🇳</span>
+        <div class="card-number">NODE_01</div>
+        <div class="card-name">КИТАЙ</div>
+        <p class="card-desc">Гуанчжоу · Иу · Шанхай. Прямые рейсы, авиа и наземная доставка. Ежедневные отправления.</p>
+        <span class="card-badge">7–14 DAYS</span>
+      </div>
+
+      <div class="holo-card reveal" style="transition-delay:0.1s">
+        <div class="card-corner tl"></div>
+        <div class="card-corner br"></div>
+        <span class="card-flag">🇦🇪</span>
+        <div class="card-number">NODE_02</div>
+        <div class="card-name">ОАЭ</div>
+        <p class="card-desc">Дубай · Шарджа. Люкс-товары, электроника, ювелирные изделия. Экспресс-авиа.</p>
+        <span class="card-badge">5–10 DAYS</span>
+      </div>
+
+      <div class="holo-card reveal" style="transition-delay:0.15s">
+        <div class="card-corner tl"></div>
+        <div class="card-corner br"></div>
+        <span class="card-flag">🇹🇷</span>
+        <div class="card-number">NODE_03</div>
+        <div class="card-name">ТУРЦИЯ</div>
+        <p class="card-desc">Стамбул · Мерсин. Текстиль, одежда, продукты питания. Морской и авиа маршруты.</p>
+        <span class="card-badge">10–18 DAYS</span>
+      </div>
+
+      <div class="holo-card reveal" style="transition-delay:0.2s">
+        <div class="card-corner tl"></div>
+        <div class="card-corner br"></div>
+        <span class="card-flag">🇷🇺</span>
+        <div class="card-number">NODE_04</div>
+        <div class="card-name">РОССИЯ</div>
+        <p class="card-desc">Москва · Санкт-Петербург. Автодоставка и ж/д. Сборные и контейнерные грузы.</p>
+        <span class="card-badge">4–8 DAYS</span>
+      </div>
+
+      <div class="holo-card reveal" style="transition-delay:0.25s">
+        <div class="card-corner tl"></div>
+        <div class="card-corner br"></div>
+        <span class="card-flag">🇪🇺</span>
+        <div class="card-number">NODE_05</div>
+        <div class="card-name">ЕВРОПА</div>
+        <p class="card-desc">Германия · Польша · Италия. Промышленное оборудование и люксовые товары.</p>
+        <span class="card-badge">14–25 DAYS</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="section-container">
+    <div class="section-header reveal" style="text-align:center">
+      <div class="section-label" style="justify-content:center">СИСТЕМНЫЕ ДАННЫЕ</div>
+      <h2 class="section-title">ПОКАЗАТЕЛИ</h2>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-item reveal">
+      <div class="stat-label-top">КЛИЕНТОВ В БАЗЕ</div>
+      <span class="stat-number" data-target="500" data-suffix="+">000</span>
+      <div class="stat-desc">зарегистрировано пользователей</div>
+    </div>
+    <div class="stat-item reveal" style="transition-delay:0.1s">
+      <div class="stat-label-top">ПОСЫЛОК ДОСТАВЛЕНО</div>
+      <span class="stat-number" data-target="50000" data-suffix="+">00000</span>
+      <div class="stat-desc">успешных транзакций</div>
+    </div>
+    <div class="stat-item reveal" style="transition-delay:0.2s">
+      <div class="stat-label-top">АКТИВНЫХ МАРШРУТОВ</div>
+      <span class="stat-number" data-target="5" data-suffix="">0</span>
+      <div class="stat-desc">страны-партнёры</div>
+    </div>
+    <div class="stat-item reveal" style="transition-delay:0.3s">
+      <div class="stat-label-top">UPTIME СИСТЕМЫ</div>
+      <span class="stat-number" data-target="99" data-suffix="%">00%</span>
+      <div class="stat-desc">надёжность за 3 года</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-container">
+    <div class="section-header reveal">
+      <div class="section-label">ПРОТОКОЛ РАБОТЫ</div>
+      <h2 class="section-title">АЛГОРИТМ ДОСТАВКИ</h2>
+      <div class="neon-line"></div>
+    </div>
+
+    <div class="nodes-container">
+      <div class="node-connector"></div>
+
+      <div class="node-item reveal" style="transition-delay:0s">
+        <div class="node-circle">01</div>
+        <div class="node-title">ЗАЯВКА</div>
+        <p class="node-desc">Заполните форму или напишите в Telegram. Указывайте страну, тип и вес груза.</p>
+      </div>
+
+      <div class="node-item reveal" style="transition-delay:0.15s">
+        <div class="node-circle">02</div>
+        <div class="node-title">СБОР</div>
+        <p class="node-desc">Наши агенты заберут товар у поставщика. Взвешивание и фотоотчёт сразу на месте.</p>
+      </div>
+
+      <div class="node-item reveal" style="transition-delay:0.3s">
+        <div class="node-circle">03</div>
+        <div class="node-title">ТАМОЖНЯ</div>
+        <p class="node-desc">Полное таможенное оформление. Все документы — на нас. Без задержек и неожиданностей.</p>
+      </div>
+
+      <div class="node-item reveal" style="transition-delay:0.45s">
+        <div class="node-circle">04</div>
+        <div class="node-title">ДОСТАВКА</div>
+        <p class="node-desc">Курьер привезёт груз в любую точку Узбекистана. Ташкент — в течение 24 часов.</p>
+      </div>
+    </div>
+
+    <!-- Progress bars -->
+    <div class="progress-section reveal" style="margin-top:4rem;max-width:700px">
+      <div class="section-label" style="margin-bottom:2rem">СКОРОСТЬ МАРШРУТОВ</div>
+      <div class="progress-item">
+        <div class="progress-label"><span>🇷🇺 РОССИЯ</span><span>92%</span></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" data-width="92"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span>🇦🇪 ОАЭ</span><span>88%</span></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" data-width="88"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span>🇨🇳 КИТАЙ</span><span>85%</span></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" data-width="85"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span>🇹🇷 ТУРЦИЯ</span><span>79%</span></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" data-width="79"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span>🇪🇺 ЕВРОПА</span><span>74%</span></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" data-width="74"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRACKING -->
+<section id="tracking">
+  <div class="section-container">
+    <div class="section-header reveal" style="text-align:center">
+      <div class="section-label" style="justify-content:center">ТРЕКИНГ СИСТЕМЫ</div>
+      <h2 class="section-title">ПОИСК ГРУЗА</h2>
+      <div class="neon-line" style="margin:1.2rem auto"></div>
+    </div>
+
+    <div class="terminal reveal">
+      <div class="terminal-header">
+        <div class="term-dot red"></div>
+        <div class="term-dot yellow"></div>
+        <div class="term-dot green"></div>
+        <span class="terminal-title">cargo.uz/tracking — bash — 120x35</span>
+      </div>
+      <div class="terminal-body">
+        <div class="term-line">
+          <span class="term-prompt">cargo@uz:~$</span>
+          <span class="term-cmd">./tracking_system.sh --init</span>
+        </div>
+        <div class="term-line">
+          <span class="term-prompt">&gt;</span>
+          <span style="color:var(--green)">СИСТЕМА ТРЕКИНГА АКТИВНА</span>
+        </div>
+        <div class="term-line">
+          <span class="term-prompt">&gt;</span>
+          <span class="term-comment"># Введите трек-номер для отслеживания</span>
+        </div>
+        <div class="term-line">
+          <span class="term-prompt">&gt;</span>
+          <span class="term-comment"># Формат: CUZ-YYYY-XXXXX</span>
+        </div>
+
+        <div class="term-input-line">
+          <span class="term-prompt" style="color:var(--cyan)">cargo@uz:~$</span>
+          <span style="color:var(--cyan)">track</span>
+          <input type="text" class="term-input" id="trackInput" placeholder="CUZ-2024-XXXXX" maxlength="18">
+          <button class="term-submit" onclick="doTrack()">[ EXECUTE ]</button>
+        </div>
+
+        <div id="term-output">
+          <div class="term-result-header">// РЕЗУЛЬТАТ ПОИСКА // ТРЕК: <span id="trackNumDisplay" style="color:var(--cyan)"></span></div>
+
+          <div class="term-status-row">
+            <span class="ts-time">2024-05-12 09:30</span>
+            <span class="ts-loc">Guangzhou, CN</span>
+            <span class="ts-status done">[DONE] PICKUP_CONFIRMED</span>
+          </div>
+          <div class="term-status-row">
+            <span class="ts-time">2024-05-13 14:15</span>
+            <span class="ts-loc">Beijing Warehouse, CN</span>
+            <span class="ts-status done">[DONE] CONSOLIDATED</span>
+          </div>
+          <div class="term-status-row">
+            <span class="ts-time">2024-05-15 06:00</span>
+            <span class="ts-loc">Tashkent Airport, UZ</span>
+            <span class="ts-status done">[DONE] ARRIVED_CUSTOMS</span>
+          </div>
+          <div class="term-status-row">
+            <span class="ts-time">2024-05-16 08:00</span>
+            <span class="ts-loc">Tashkent Customs, UZ</span>
+            <span class="ts-status active">[PROCESSING] CUSTOMS_CLEARANCE</span>
+          </div>
+          <div class="term-status-row">
+            <span class="ts-time">2024-05-17 —</span>
+            <span class="ts-loc">Delivery Address, UZ</span>
+            <span class="ts-status wait">[PENDING] OUT_FOR_DELIVERY</span>
+          </div>
+
+          <div style="margin-top:1rem;padding:0.8rem;border:1px solid rgba(57,255,20,0.2);background:rgba(57,255,20,0.03)">
+            <span style="color:var(--green);font-size:0.72rem">STATUS: В ПУТИ · ETA: 17–18 МАЯ · ВЕРОЯТНОСТЬ УСПЕХА: 99.8%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact section -->
+    <div style="max-width:800px;margin:3rem auto 0;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;" class="reveal">
+      <a href="https://t.me/cargouzbot"
+         style="display:flex;align-items:center;gap:1rem;padding:1.5rem;border:1px solid rgba(0,255,255,0.2);text-decoration:none;transition:all 0.3s;background:rgba(0,255,255,0.02)"
+         onmouseover="this.style.borderColor='var(--cyan)';this.style.boxShadow='0 0 20px rgba(0,255,255,0.15)'"
+         onmouseout="this.style.borderColor='rgba(0,255,255,0.2)';this.style.boxShadow='none'">
+        <span style="font-size:2rem;filter:drop-shadow(0 0 8px rgba(0,255,255,0.5))">✈</span>
+        <div>
+          <div style="font-family:'Orbitron';font-size:0.7rem;color:var(--cyan);letter-spacing:3px;margin-bottom:0.3rem">TELEGRAM</div>
+          <div style="font-size:0.8rem;color:rgba(255,255,255,0.5)">@cargouzbot</div>
+        </div>
+      </a>
+      <a href="tel:+998712345678"
+         style="display:flex;align-items:center;gap:1rem;padding:1.5rem;border:1px solid rgba(255,0,255,0.2);text-decoration:none;transition:all 0.3s;background:rgba(255,0,255,0.02)"
+         onmouseover="this.style.borderColor='var(--magenta)';this.style.boxShadow='0 0 20px rgba(255,0,255,0.15)'"
+         onmouseout="this.style.borderColor='rgba(255,0,255,0.2)';this.style.boxShadow='none'">
+        <span style="font-size:2rem;filter:drop-shadow(0 0 8px rgba(255,0,255,0.5))">📞</span>
+        <div>
+          <div style="font-family:'Orbitron';font-size:0.7rem;color:var(--magenta);letter-spacing:3px;margin-bottom:0.3rem">ТЕЛЕФОН</div>
+          <div style="font-size:0.8rem;color:rgba(255,255,255,0.5)">+998 71 234-56-78</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="f-logo">CARGO//UZ</span>
+      <p>
+        Международная система грузоперевозок нового поколения. 5 стран — 1 система. Работаем с 2021 года из Ташкента.
+      </p>
+      <div style="margin-top:1.5rem;display:flex;gap:0.8rem">
+        <a href="https://t.me/cargouzbot" style="padding:0.4rem 0.8rem;border:1px solid rgba(0,255,255,0.2);color:var(--cyan);text-decoration:none;font-size:0.7rem;letter-spacing:2px;transition:all 0.3s"
+           onmouseover="this.style.borderColor='var(--cyan)';this.style.background='rgba(0,255,255,0.1)'"
+           onmouseout="this.style.borderColor='rgba(0,255,255,0.2)';this.style.background='transparent'">TG</a>
+        <a href="#" style="padding:0.4rem 0.8rem;border:1px solid rgba(255,0,255,0.2);color:var(--magenta);text-decoration:none;font-size:0.7rem;letter-spacing:2px;transition:all 0.3s"
+           onmouseover="this.style.borderColor='var(--magenta)';this.style.background='rgba(255,0,255,0.1)'"
+           onmouseout="this.style.borderColor='rgba(255,0,255,0.2)';this.style.background='transparent'">IG</a>
+        <a href="#" style="padding:0.4rem 0.8rem;border:1px solid rgba(57,255,20,0.2);color:var(--green);text-decoration:none;font-size:0.7rem;letter-spacing:2px;transition:all 0.3s"
+           onmouseover="this.style.borderColor='var(--green)';this.style.background='rgba(57,255,20,0.1)'"
+           onmouseout="this.style.borderColor='rgba(57,255,20,0.2)';this.style.background='transparent'">WA</a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>_МАРШРУТЫ</h4>
+      <ul>
+        <li><a href="#">🇨🇳 node_china</a></li>
+        <li><a href="#">🇦🇪 node_uae</a></li>
+        <li><a href="#">🇹🇷 node_turkey</a></li>
+        <li><a href="#">🇷🇺 node_russia</a></li>
+        <li><a href="#">🇪🇺 node_europe</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>_СИСТЕМА</h4>
+      <ul>
+        <li><a href="#">about.exe</a></li>
+        <li><a href="#">pricing.sh</a></li>
+        <li><a href="#">tracking.py</a></li>
+        <li><a href="#">calc.js</a></li>
+        <li><a href="#">jobs.txt</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>_КОНТАКТЫ</h4>
+      <ul>
+        <li><a href="#">📍 Ташкент, Мирзо-Улугбек</a></li>
+        <li><a href="tel:+998712345678">📞 +998 71 234-56-78</a></li>
+        <li><a href="tel:+998901234567">📱 +998 90 123-45-67</a></li>
+        <li><a href="https://t.me/cargouzbot">✈ @cargouzbot</a></li>
+        <li><a href="mailto:info@cargo.uz">✉ info@cargo.uz</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2024 CARGO.UZ</span>
+    <span style="color:var(--cyan);opacity:0.4">// ALL SYSTEMS OPERATIONAL //</span>
+    <span>TASHKENT · UZ</span>
+  </div>
+</footer>
+
+<script>
+// ======================== CURSOR ========================
+const cursor = document.getElementById('cursor');
+const cursorDot = document.getElementById('cursor-dot');
+
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  cursorDot.style.left = e.clientX + 'px';
+  cursorDot.style.top = e.clientY + 'px';
+});
+
+document.addEventListener('mousedown', () => {
+  cursor.style.transform = 'translate(-50%, -50%) scale(0.7)';
+  cursor.style.borderColor = 'var(--magenta)';
+});
+
+document.addEventListener('mouseup', () => {
+  cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+  cursor.style.borderColor = 'var(--cyan)';
+});
+
+// ======================== PARTICLE NETWORK ========================
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let mouse = { x: -9999, y: -9999 };
+  const N = 80;
+  const CONNECTION_DIST = 130;
+  const MOUSE_DIST = 160;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', e => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.vx = (Math.random() - 0.5) * 0.4;
+      this.vy = (Math.random() - 0.5) * 0.4;
+      this.r = Math.random() * 1.5 + 0.5;
+      this.color = Math.random() > 0.7 ? '#ff00ff' : '#00ffff';
+    }
+    update() {
+      // Mouse repulsion
+      const dx = this.x - mouse.x;
+      const dy = this.y - mouse.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < MOUSE_DIST) {
+        const force = (MOUSE_DIST - dist) / MOUSE_DIST;
+        this.vx += dx / dist * force * 0.5;
+        this.vy += dy / dist * force * 0.5;
+      }
+
+      this.vx *= 0.99;
+      this.vy *= 0.99;
+      this.x += this.vx;
+      this.y += this.vy;
+
+      if (this.x < 0) { this.x = 0; this.vx *= -1; }
+      if (this.x > canvas.width) { this.x = canvas.width; this.vx *= -1; }
+      if (this.y < 0) { this.y = 0; this.vy *= -1; }
+      if (this.y > canvas.height) { this.y = canvas.height; this.vy *= -1; }
+    }
+    draw() {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.shadowColor = this.color;
+      ctx.shadowBlur = 6;
+      ctx.globalAlpha = 0.7;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  for (let i = 0; i < N; i++) particles.push(new Particle());
+
+  function drawConnections() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < CONNECTION_DIST) {
+          const alpha = (1 - dist / CONNECTION_DIST) * 0.25;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = particles[i].color;
+          ctx.shadowColor = particles[i].color;
+          ctx.shadowBlur = 3;
+          ctx.lineWidth = 0.5;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => p.update());
+    drawConnections();
+    particles.forEach(p => p.draw());
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ======================== MATRIX RAIN ========================
+(function() {
+  const canvas = document.getElementById('matrix-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', () => { resize(); init(); });
+
+  const fontSize = 14;
+  const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%^&*アイウエオカキクケコサシスセソタチツテトナニヌネノ';
+  let columns, drops;
+
+  function init() {
+    columns = Math.floor(canvas.width / fontSize);
+    drops = new Array(columns).fill(1);
+  }
+  init();
+
+  function draw() {
+    ctx.fillStyle = 'rgba(0,0,0,0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#00ffff';
+    ctx.font = fontSize + 'px monospace';
+
+    for (let i = 0; i < drops.length; i++) {
+      const char = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillStyle = drops[i] === 1 ? '#ffffff' : (Math.random() > 0.5 ? '#00ffff' : '#ff00ff');
+      ctx.globalAlpha = Math.random() * 0.5 + 0.1;
+      ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+      ctx.globalAlpha = 1;
+
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }
+
+  setInterval(draw, 60);
+})();
+
+// ======================== SCROLL REVEAL ========================
+const reveals = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+reveals.forEach(el => revealObserver.observe(el));
+
+// ======================== COUNTER ANIMATION ========================
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target);
+  const suffix = el.dataset.suffix || '';
+  const duration = 2500;
+  const start = performance.now();
+
+  function update(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(eased * target);
+    el.textContent = current.toLocaleString('ru-RU') + suffix;
+    if (progress < 1) requestAnimationFrame(update);
+    else {
+      el.closest('.stat-item').classList.add('counted');
+    }
+  }
+  requestAnimationFrame(update);
+}
+
+const statNums = document.querySelectorAll('.stat-number');
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      animateCounter(entry.target);
+      counterObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.5 });
+
+statNums.forEach(el => counterObserver.observe(el));
+
+// ======================== PROGRESS BARS ========================
+const progressObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.progress-bar-fill').forEach(bar => {
+        const width = bar.dataset.width;
+        setTimeout(() => { bar.style.width = width + '%'; }, 200);
+      });
+      progressObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.progress-section').forEach(el => progressObserver.observe(el));
+
+// ======================== TRACKING ========================
+function doTrack() {
+  const val = document.getElementById('trackInput').value.trim();
+  if (!val) {
+    document.getElementById('trackInput').placeholder = 'ВВЕДИТЕ ТРЕК-НОМЕР!';
+    document.getElementById('trackInput').style.color = 'var(--magenta)';
+    setTimeout(() => {
+      document.getElementById('trackInput').placeholder = 'CUZ-2024-XXXXX';
+      document.getElementById('trackInput').style.color = 'var(--cyan)';
+    }, 2000);
+    return;
+  }
+  document.getElementById('trackNumDisplay').textContent = val.toUpperCase();
+  const output = document.getElementById('term-output');
+  output.style.display = 'block';
+  // Simulate typing lines in
+  output.style.opacity = '0';
+  setTimeout(() => {
+    output.style.transition = 'opacity 0.5s';
+    output.style.opacity = '1';
+  }, 100);
+  output.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+document.getElementById('trackInput').addEventListener('keypress', e => {
+  if (e.key === 'Enter') doTrack();
+});
+
+// ======================== NAV SCROLL ========================
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  if (window.pageYOffset > 80) {
+    nav.style.borderBottomColor = 'rgba(0,255,255,0.3)';
+  } else {
+    nav.style.borderBottomColor = 'rgba(0,255,255,0.15)';
+  }
+});
+
+// ======================== HOVER CURSOR CHANGE ========================
+document.querySelectorAll('a, button, .holo-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '40px';
+    cursor.style.height = '40px';
+    cursor.style.borderColor = 'var(--magenta)';
+    cursorDot.style.background = 'var(--magenta)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '20px';
+    cursor.style.height = '20px';
+    cursor.style.borderColor = 'var(--cyan)';
+    cursorDot.style.background = 'var(--cyan)';
+  });
+});
+</script>
+</body>
+</html>
